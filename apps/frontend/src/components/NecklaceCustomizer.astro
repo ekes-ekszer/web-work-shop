@@ -43,8 +43,10 @@ const initialNecklace: Necklace = {
   <div class="workspace">
     <form id="necklace-form" class="menu"></form>
     <aside class="preview" aria-labelledby="preview-title">
-      <p class="eyebrow">Share</p>
-      <h2 id="preview-title">Your design code</h2>
+      <p class="eyebrow">Preview</p>
+      <h2 id="preview-title">Your necklace</h2>
+      <div id="necklace-visualization" class="necklace-visualization"></div>
+      <div id="strand-lengths" class="strand-lengths"></div>
       <div class="share-panel">
         <h3>Share this design</h3>
         <p id="share-code" class="share-code"></p>
@@ -61,6 +63,7 @@ const initialNecklace: Necklace = {
 
 <script define:vars={{ initialNecklace }}>
   const initialize = () => {
+    const maxStrands = 12;
     const decodeDesign = (encoded) => {
       try {
         const normalized = encoded.replace(/-/g, '+').replace(/_/g, '/');
@@ -109,7 +112,7 @@ const initialNecklace: Necklace = {
         if (
           !Array.isArray(design.rows) ||
           design.rows.length < 1 ||
-          design.rows.length > 12 ||
+          design.rows.length > maxStrands ||
           typeof design.ribbon !== 'string' ||
           typeof design.end_band !== 'string' ||
           typeof design.end_pearl !== 'string' ||
@@ -143,10 +146,19 @@ const initialNecklace: Necklace = {
       : structuredClone(initialNecklace);
     const form = document.querySelector('#necklace-form');
     const dataPreview = document.querySelector('#necklace-data');
+    const necklaceVisualization = document.querySelector('#necklace-visualization');
+    const strandLengths = document.querySelector('#strand-lengths');
     const shareCode = document.querySelector('#share-code');
     const shareStatus = document.querySelector('#share-status');
 
-    if (!form || !dataPreview || !shareCode || !shareStatus) {
+    if (
+      !form ||
+      !dataPreview ||
+      !necklaceVisualization ||
+      !strandLengths ||
+      !shareCode ||
+      !shareStatus
+    ) {
       setTimeout(initialize, 0);
       return;
     }
@@ -289,6 +301,120 @@ const initialNecklace: Necklace = {
   };
   const ribbonColor = (id) =>
     ribbonOptions.find((option) => option.id === id)?.color ?? '#9e382f';
+  const endBandColor = (id) =>
+    endBandOptions.find((option) => option.id === id)?.color ?? '#c9a45d';
+
+  const necklacePreview = () => {
+    const width = 420;
+    const leftAnchorX = 24;
+    const anchorInset = 8;
+    const attachmentSpacing = 4;
+    const anchorWidth =
+      attachmentSpacing * (state.rows.length - 1) + anchorInset * 2;
+    const rightAnchorX = width - leftAnchorX - anchorWidth;
+    const anchorTopY = 12;
+    const anchorHeight = 40;
+    const endpointY = anchorTopY + anchorHeight;
+    const preferredChordMm =
+      Math.min(...state.rows.map((row) => row.full_length_mm)) * 0.8;
+    const baseScale =
+      (width - 2 * leftAnchorX - anchorWidth) / preferredChordMm;
+
+    const arcFor = (row, index, scale) => {
+      const attachmentOffset = index * attachmentSpacing;
+      const leftAttachmentX = leftAnchorX + anchorInset + attachmentOffset;
+      const rightAttachmentX =
+        rightAnchorX + anchorWidth - anchorInset - attachmentOffset;
+      const chordMm = (rightAttachmentX - leftAttachmentX) / scale;
+      const ratio = row.full_length_mm / chordMm;
+      let lowerAngle = 0;
+      let upperAngle = Math.PI * 2 - 0.000001;
+      for (let iteration = 0; iteration < 64; iteration += 1) {
+        const angle = (lowerAngle + upperAngle) / 2;
+        const arcToChordRatio = angle / (2 * Math.sin(angle / 2));
+        if (arcToChordRatio < ratio) lowerAngle = angle;
+        else upperAngle = angle;
+      }
+      const angle = (lowerAngle + upperAngle) / 2;
+      const radiusMm = chordMm / (2 * Math.sin(angle / 2));
+      const sagMm = radiusMm * (1 - Math.cos(angle / 2));
+      return {
+        index,
+        length: row.full_length_mm,
+        angle,
+        radiusMm,
+        sagMm,
+        leftAttachmentX,
+        rightAttachmentX,
+      };
+    };
+    const sagAtScale = (scale) =>
+      Math.max(
+        ...state.rows.map((row, index) => {
+          const arc = arcFor(row, index, scale);
+          return arc.sagMm * scale;
+        }),
+      );
+    let lowerScale = Math.max(
+      ...state.rows.map((row, index) => {
+        const chordPx =
+          width -
+          2 * leftAnchorX -
+          anchorWidth -
+          2 * index * attachmentSpacing;
+        return chordPx / row.full_length_mm;
+      }),
+    );
+    let upperScale = baseScale;
+    for (let iteration = 0; iteration < 48; iteration += 1) {
+      const scale = (lowerScale + upperScale) / 2;
+      if (sagAtScale(scale) > 240) upperScale = scale;
+      else lowerScale = scale;
+    }
+    const scale = Math.min(baseScale, lowerScale);
+    const arcs = state.rows.map((row, index) => arcFor(row, index, scale));
+    const maxSagPx = Math.max(...arcs.map((arc) => arc.sagMm * scale));
+    const svgHeight = endpointY + maxSagPx + 24;
+    const paths = [...arcs]
+      .sort((left, right) => right.length - left.length)
+      .map(
+        ({ index, length, angle, radiusMm, leftAttachmentX, rightAttachmentX }, drawIndex) => `
+          <path
+            d="M ${leftAttachmentX} ${endpointY} A ${radiusMm * scale} ${radiusMm * scale} 0 ${angle > Math.PI ? 1 : 0} 0 ${rightAttachmentX} ${endpointY}"
+            fill="none"
+            stroke="${ribbonColor(state.ribbon)}"
+            stroke-opacity="${0.55 + (drawIndex / Math.max(1, arcs.length - 1)) * 0.4}"
+            stroke-width="3"
+            stroke-linecap="round">
+            <title>Strand ${index + 1}: ${length} mm</title>
+          </path>
+        `,
+      )
+      .join('');
+    const attachmentPoints = arcs
+      .map(
+        ({ leftAttachmentX, rightAttachmentX }) => `
+          <circle cx="${leftAttachmentX}" cy="${endpointY}" r="1.5"
+            fill="${endBandColor(state.end_band)}" />
+          <circle cx="${rightAttachmentX}" cy="${endpointY}" r="1.5"
+            fill="${endBandColor(state.end_band)}" />
+        `,
+      )
+      .join('');
+
+    return `
+      <svg class="necklace-svg" viewBox="0 0 ${width} ${svgHeight}"
+        role="img"
+        aria-label="Necklace with ${arcs.length} un-beaded strands. Each hanging arc is calculated from its full length in millimeters.">
+        <rect x="${leftAnchorX}" y="${anchorTopY}" width="${anchorWidth}" height="${anchorHeight}"
+          fill="${endBandColor(state.end_band)}" />
+        <rect x="${rightAnchorX}" y="${anchorTopY}" width="${anchorWidth}" height="${anchorHeight}"
+          fill="${endBandColor(state.end_band)}" />
+        ${paths}
+        ${attachmentPoints}
+      </svg>
+    `;
+  };
 
   const numberField = (label, value, path) => `
     <div class="field custom-number-field">
@@ -364,7 +490,8 @@ const initialNecklace: Necklace = {
       <section class="customizer-section strands-section">
         <header class="section-heading">
           <div><span class="section-number">05</span><h2>Strands</h2></div>
-          <button type="button" class="secondary-button" data-action="add-row">+ Add strand</button>
+          <button type="button" class="secondary-button" data-action="add-row"
+            ${state.rows.length >= maxStrands ? 'disabled' : ''}>+ Add strand</button>
         </header>
         <div class="measurement-strip">
           ${numberField('End length', state.end_length_mm, 'end_length_mm')}
@@ -456,6 +583,14 @@ const initialNecklace: Necklace = {
     `;
 
     const code = encodeDesign();
+    necklaceVisualization.innerHTML = necklacePreview();
+    strandLengths.innerHTML = state.rows
+      .map(
+        (row, rowIndex) => `
+          <span>Strand ${rowIndex + 1}<strong>${escapeHtml(row.full_length_mm)} mm</strong></span>
+        `,
+      )
+      .join('');
     shareCode.textContent = code;
     history.replaceState(null, '', shareUrl());
     dataPreview.textContent = JSON.stringify(state, null, 2);
@@ -509,6 +644,7 @@ const initialNecklace: Necklace = {
     }
 
     if (button.dataset.action === 'add-row') {
+      if (state.rows.length >= maxStrands) return;
       state.rows.push({ pattern: [], full_length_mm: 40 });
       render();
       return;
@@ -1067,6 +1203,11 @@ const initialNecklace: Necklace = {
     color: #fffdfa;
   }
 
+  .secondary-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
   .row {
     display: grid;
     gap: 14px;
@@ -1307,6 +1448,45 @@ const initialNecklace: Necklace = {
 
   .preview h2 {
     margin-bottom: 28px;
+  }
+
+  .necklace-visualization {
+    display: grid;
+    place-items: center;
+    min-height: 260px;
+    padding: 18px;
+    border: 1px solid #dcd3c6;
+    background: #f8f5ef;
+  }
+
+  .necklace-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 360px;
+    overflow: visible;
+  }
+
+  .strand-lengths {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .strand-lengths span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid #dcd3c6;
+    color: #766d62;
+    font-size: 11px;
+  }
+
+  .strand-lengths strong {
+    color: #332d27;
+    font-weight: 500;
   }
 
   .share-panel {
