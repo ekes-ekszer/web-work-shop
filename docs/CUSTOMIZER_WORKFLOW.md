@@ -20,8 +20,9 @@ a card applies the band to the necklace configuration.
 
 ## 3. Choose an end pearl
 
-In **End pearl**, choose the pearl used at the end of the necklace. The end
-pearl is separate from the reusable bead sequence on each strand.
+In **End pearl**, choose the color used for the 2 mm pearls on each strand.
+Each end has ten pearls spanning 20 mm, separate from the reusable bead
+sequence.
 
 ## 4. Set the default pearl
 
@@ -43,11 +44,15 @@ The **Strands** section manages necklace measurements and bead sequences.
 - Use the compact end-length stepper for the necklace end length.
 - Use `+ Add strand` to add another strand.
 - Use each strand's full-length stepper to adjust that strand.
-- The live preview draws each strand as an un-beaded arc between two level
+- The live preview draws each strand as an arc between two level
   rectangular anchors whose width grows with the number of strands. Its
   circular arc is calculated from the strand's full-length measurement in
   millimeters. Strands attach at snug, separate, mirrored points along the
-  anchors' bottom edges, and the drawing updates with the strand settings.
+  anchors' bottom edges, spaced 2 mm apart, and the drawing updates with the
+  strand settings.
+- End pearls reach the strand endpoints at the anchor points with no gap.
+- Strand length must be at least 40 mm to fit the 20 mm end pearl sections on
+  both ends.
 - Press `+` inside a pearl sequence to add one bead of the currently selected
   default pearl.
 - Press a bead to open its color popover.
