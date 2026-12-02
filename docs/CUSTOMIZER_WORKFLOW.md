@@ -22,7 +22,8 @@ a card applies the band to the necklace configuration.
 
 In **End pearl**, choose the color used for the 2 mm pearls on each strand.
 Each end has ten pearls spanning 20 mm, separate from the reusable bead
-sequence.
+sequence. Pattern pearls are 3 mm and are centered on the sag: the sequence
+repeats outward to the right, and the left side mirrors it.
 
 ## 4. Set the default pearl
 
@@ -43,7 +44,8 @@ The **Strands** section manages necklace measurements and bead sequences.
 
 - Use the compact end-length stepper for the necklace end length.
 - Use `+ Add strand` to add another strand.
-- Use each strand's full-length stepper to adjust that strand.
+- New strands default to 450 mm, a typical adult necklace length. Use each
+  strand's full-length stepper to adjust it.
 - The live preview draws each strand as an arc between two level
   rectangular anchors whose width grows with the number of strands. Its
   circular arc is calculated from the strand's full-length measurement in
