@@ -11,7 +11,9 @@ filters to narrow the gallery by color, or choose **All** to restore every
 option.
 
 Each card shows a visible ribbon swatch and name. Selecting a card applies that
-ribbon immediately.
+ribbon immediately. In the necklace preview, two 100 mm long, 10 mm thick
+ribbon ends rise from the anchor tops through smooth, rounded turns, then lie
+horizontally inward in overlapping layers.
 
 ## 2. Choose an end band
 
@@ -22,7 +24,7 @@ a card applies the band to the necklace configuration.
 
 In **End pearl**, choose the color used for the 2 mm pearls on each strand.
 Each end has ten pearls spanning 20 mm, separate from the reusable bead
-sequence. Pattern pearls are 3 mm and are centered on the sag: the sequence
+sequence. Pattern pearls are 5 mm and are centered on the sag: the sequence
 repeats outward to the right, and the left side mirrors it.
 
 ## 4. Set the default pearl
@@ -43,9 +45,12 @@ This default supports rapid repetition:
 The **Strands** section manages necklace measurements and bead sequences.
 
 - Use the compact end-length stepper for the necklace end length.
-- Use `+ Add strand` to add another strand.
-- New strands default to 450 mm, a typical adult necklace length. Use each
-  strand's full-length stepper to adjust it.
+- The starting design has eight strands from 450 mm to 660 mm in 30 mm
+  increments, each with a repeating red-white-red pearl sequence. These are
+  editable defaults, not fixed count or spacing rules.
+- Use `+ Add strand` to add up to 12 strands. A new strand defaults to 30 mm
+  longer than the current longest strand; its length and pearl sequence remain
+  editable. Remove strands with the strand remove action.
 - The live preview draws each strand as an arc between two level
   rectangular anchors whose width grows with the number of strands. Its
   circular arc is calculated from the strand's full-length measurement in
@@ -60,7 +65,6 @@ The **Strands** section manages necklace measurements and bead sequences.
 - Press a bead to open its color popover.
 - Choose a color in the popover to change only that bead.
 - Use the circular clear action to remove every bead from a strand.
-- Remove additional strands with the strand remove action.
 
 The popover is a local editing window anchored near the selected bead. It
 closes when a replacement is chosen, when `Escape` is pressed, when the close

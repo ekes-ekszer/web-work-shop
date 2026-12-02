@@ -12,6 +12,38 @@ const initialNecklace: Necklace = {
       pattern: ['red', 'white', 'red'],
       full_length_mm: 450,
     },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 660,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 630,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 600,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 570,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 540,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 510,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 480,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 450,
+    },
   ],
 };
 ---
@@ -66,7 +98,7 @@ const initialNecklace: Necklace = {
   const initialize = () => {
     const maxStrands = 12;
     const minStrandLengthMm = 40;
-    const defaultStrandLengthMm = 450;
+    const defaultStrandLengthDifferenceMm = 30;
     const decodeDesign = (encoded) => {
       try {
         const normalized = encoded.replace(/-/g, '+').replace(/_/g, '/');
@@ -317,15 +349,18 @@ const initialNecklace: Necklace = {
   const necklacePreview = () => {
     const endPearlsPerSide = 10;
     const endPearlDiameterMm = 2;
-    const patternPearlDiameterMm = 3;
+    const patternPearlDiameterMm = 5;
     const endPearlSectionLengthMm = endPearlsPerSide * endPearlDiameterMm;
     const attachmentSpacingMm = 2;
+    const ribbonLengthMm = 100;
+    const ribbonThicknessMm = 10;
+    const ribbonRiseMm = 10;
+    const ribbonLayerOffsetMm = 2;
     const width = 420;
     const leftAnchorX = 24;
     const anchorInset = 8;
-    const anchorTopY = 12;
     const anchorHeight = 40;
-    const endpointY = anchorTopY + anchorHeight;
+    const anchorTopPadding = 12;
     const baseSpanPx = width - 2 * leftAnchorX - 2 * anchorInset;
 
     const arcFor = (row, index, scale) => {
@@ -387,11 +422,32 @@ const initialNecklace: Necklace = {
       else lowerScale = scale;
     }
     const scale = lowerScale;
+    const anchorTopY = anchorTopPadding + (ribbonRiseMm + ribbonLayerOffsetMm) * scale;
+    const endpointY = anchorTopY + anchorHeight;
     const arcs = state.rows.map((row, index) => arcFor(row, index, scale));
     const maxSagPx = Math.max(...arcs.map((arc) => arc.sagMm * scale));
     const svgHeight = endpointY + maxSagPx + 24;
     const anchorWidth = 2 * anchorInset + furthestAttachmentIndex * attachmentSpacingMm * scale;
     const rightAnchorX = width - leftAnchorX - anchorWidth;
+    const upperRibbonRiseMm = ribbonRiseMm + ribbonLayerOffsetMm;
+    const leftRibbonHorizontalLengthMm =
+      ribbonLengthMm - (Math.PI * ribbonRiseMm) / 2;
+    const rightRibbonHorizontalLengthMm =
+      ribbonLengthMm - (Math.PI * upperRibbonRiseMm) / 2;
+    const leftRibbonStartX = leftAnchorX + anchorWidth / 2;
+    const rightRibbonStartX = rightAnchorX + anchorWidth / 2;
+    const ribbons = `
+      <path d="M ${leftRibbonStartX} ${anchorTopY} A ${ribbonRiseMm * scale} ${ribbonRiseMm * scale} 0 0 1 ${leftRibbonStartX + ribbonRiseMm * scale} ${anchorTopY - ribbonRiseMm * scale} H ${leftRibbonStartX + (ribbonRiseMm + leftRibbonHorizontalLengthMm) * scale}"
+        fill="none" stroke="${ribbonColor(state.ribbon)}" stroke-width="${ribbonThicknessMm * scale}"
+        stroke-linecap="butt" stroke-opacity="0.82">
+        <title>Left ribbon: 100 mm long and 10 mm thick</title>
+      </path>
+      <path d="M ${rightRibbonStartX} ${anchorTopY} A ${upperRibbonRiseMm * scale} ${upperRibbonRiseMm * scale} 0 0 0 ${rightRibbonStartX - upperRibbonRiseMm * scale} ${anchorTopY - upperRibbonRiseMm * scale} H ${rightRibbonStartX - (upperRibbonRiseMm + rightRibbonHorizontalLengthMm) * scale}"
+        fill="none" stroke="${ribbonColor(state.ribbon)}" stroke-width="${ribbonThicknessMm * scale}"
+        stroke-linecap="butt" stroke-opacity="0.68">
+        <title>Right ribbon: 100 mm long and 10 mm thick</title>
+      </path>
+    `;
     const paths = [...arcs]
       .sort((left, right) => right.length - left.length)
       .map(
@@ -492,7 +548,7 @@ const initialNecklace: Necklace = {
             ({ x, y, pearlId, side, step }) => `
               <circle cx="${x}" cy="${y}" r="${circleRadius}"
                 fill="${pearlColor(pearlId)}">
-                <title>Strand ${index + 1} ${side} pattern pearl ${step + 1}: 3 mm ${escapeHtml(pearlId)}</title>
+                <title>Strand ${index + 1} ${side} pattern pearl ${step + 1}: 5 mm ${escapeHtml(pearlId)}</title>
               </circle>
             `,
           )
@@ -513,11 +569,12 @@ const initialNecklace: Necklace = {
     return `
       <svg class="necklace-svg" viewBox="0 0 ${width} ${svgHeight}"
         role="img"
-        aria-label="Necklace with ${arcs.length} strands. Each strand has ten 2 millimeter end pearls at both ends and a centered, mirrored pattern of 3 millimeter pearls.">
+        aria-label="Necklace with two 100 millimeter long, 10 millimeter thick ribbons layered above the anchors, ${arcs.length} strands, 2 millimeter end pearls, and centered mirrored 5 millimeter pattern pearls.">
         <rect x="${leftAnchorX}" y="${anchorTopY}" width="${anchorWidth}" height="${anchorHeight}"
           fill="${endBandColor(state.end_band)}" />
         <rect x="${rightAnchorX}" y="${anchorTopY}" width="${anchorWidth}" height="${anchorHeight}"
           fill="${endBandColor(state.end_band)}" />
+        ${ribbons}
         ${paths}
         ${endPearls}
         ${patternPearls}
@@ -764,7 +821,10 @@ const initialNecklace: Necklace = {
 
     if (button.dataset.action === 'add-row') {
       if (state.rows.length >= maxStrands) return;
-      state.rows.push({ pattern: [], full_length_mm: defaultStrandLengthMm });
+      const nextStrandLengthMm =
+        Math.max(...state.rows.map((row) => row.full_length_mm)) +
+        defaultStrandLengthDifferenceMm;
+      state.rows.push({ pattern: [], full_length_mm: nextStrandLengthMm });
       render();
       return;
     }
