@@ -10,7 +10,39 @@ const initialNecklace: Necklace = {
   rows: [
     {
       pattern: ['red', 'white', 'red'],
-      full_length_mm: 40,
+      full_length_mm: 450,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 660,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 630,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 600,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 570,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 540,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 510,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 480,
+    },
+    {
+      pattern: ['red', 'white', 'red'],
+      full_length_mm: 450,
     },
   ],
 };
@@ -43,8 +75,11 @@ const initialNecklace: Necklace = {
   <div class="workspace">
     <form id="necklace-form" class="menu"></form>
     <aside class="preview" aria-labelledby="preview-title">
-      <p class="eyebrow">Share</p>
-      <h2 id="preview-title">Your design code</h2>
+      <p class="eyebrow">Preview</p>
+      <h2 id="preview-title">Your necklace</h2>
+      <div id="necklace-visualization" class="necklace-visualization"></div>
+      <p class="preview-note">10 × 2 mm end pearls span 20 mm at both ends of each strand.</p>
+      <div id="strand-lengths" class="strand-lengths"></div>
       <div class="share-panel">
         <h3>Share this design</h3>
         <p id="share-code" class="share-code"></p>
@@ -61,6 +96,9 @@ const initialNecklace: Necklace = {
 
 <script define:vars={{ initialNecklace }}>
   const initialize = () => {
+    const maxStrands = 12;
+    const minStrandLengthMm = 40;
+    const defaultStrandLengthDifferenceMm = 30;
     const decodeDesign = (encoded) => {
       try {
         const normalized = encoded.replace(/-/g, '+').replace(/_/g, '/');
@@ -109,7 +147,7 @@ const initialNecklace: Necklace = {
         if (
           !Array.isArray(design.rows) ||
           design.rows.length < 1 ||
-          design.rows.length > 12 ||
+          design.rows.length > maxStrands ||
           typeof design.ribbon !== 'string' ||
           typeof design.end_band !== 'string' ||
           typeof design.end_pearl !== 'string' ||
@@ -122,6 +160,7 @@ const initialNecklace: Necklace = {
               !row ||
               typeof row !== 'object' ||
               !isPositiveMeasurement(row.full_length_mm) ||
+              row.full_length_mm < minStrandLengthMm ||
               !Array.isArray(row.pattern) ||
               row.pattern.length > 100 ||
               row.pattern.some(
@@ -143,10 +182,19 @@ const initialNecklace: Necklace = {
       : structuredClone(initialNecklace);
     const form = document.querySelector('#necklace-form');
     const dataPreview = document.querySelector('#necklace-data');
+    const necklaceVisualization = document.querySelector('#necklace-visualization');
+    const strandLengths = document.querySelector('#strand-lengths');
     const shareCode = document.querySelector('#share-code');
     const shareStatus = document.querySelector('#share-status');
 
-    if (!form || !dataPreview || !shareCode || !shareStatus) {
+    if (
+      !form ||
+      !dataPreview ||
+      !necklaceVisualization ||
+      !strandLengths ||
+      !shareCode ||
+      !shareStatus
+    ) {
       setTimeout(initialize, 0);
       return;
     }
@@ -289,6 +337,251 @@ const initialNecklace: Necklace = {
   };
   const ribbonColor = (id) =>
     ribbonOptions.find((option) => option.id === id)?.color ?? '#9e382f';
+  const endBandColor = (id) =>
+    endBandOptions.find((option) => option.id === id)?.color ?? '#c9a45d';
+  const endPearlOptions = [
+    ...pearlOptions,
+    { id: 'gold-pearl', label: 'Gold pearl', color: '#c9a45d' },
+  ];
+  const endPearlColor = (id) =>
+    endPearlOptions.find((option) => option.id === id)?.color ?? '#c9a45d';
+
+  const necklacePreview = () => {
+    const endPearlsPerSide = 10;
+    const endPearlDiameterMm = 2;
+    const patternPearlDiameterMm = 5;
+    const endPearlSectionLengthMm = endPearlsPerSide * endPearlDiameterMm;
+    const attachmentSpacingMm = 2;
+    const ribbonLengthMm = 100;
+    const ribbonThicknessMm = 10;
+    const ribbonRiseMm = 10;
+    const ribbonLayerOffsetMm = 2;
+    const width = 420;
+    const leftAnchorX = 24;
+    const anchorInset = 8;
+    const anchorHeight = 40;
+    const anchorTopPadding = 12;
+    const baseSpanPx = width - 2 * leftAnchorX - 2 * anchorInset;
+
+    const arcFor = (row, index, scale) => {
+      const attachmentOffset = index * attachmentSpacingMm * scale;
+      const leftAttachmentX = leftAnchorX + anchorInset + attachmentOffset;
+      const rightAttachmentX = width - leftAttachmentX;
+      const chordMm = (rightAttachmentX - leftAttachmentX) / scale;
+      const ratio = row.full_length_mm / chordMm;
+      let lowerAngle = 0;
+      let upperAngle = Math.PI * 2 - 0.000001;
+      for (let iteration = 0; iteration < 64; iteration += 1) {
+        const angle = (lowerAngle + upperAngle) / 2;
+        const arcToChordRatio = angle / (2 * Math.sin(angle / 2));
+        if (arcToChordRatio < ratio) lowerAngle = angle;
+        else upperAngle = angle;
+      }
+      const angle = (lowerAngle + upperAngle) / 2;
+      const radiusMm = chordMm / (2 * Math.sin(angle / 2));
+      const sagMm = radiusMm * (1 - Math.cos(angle / 2));
+      return {
+        index,
+        length: row.full_length_mm,
+        angle,
+        radiusMm,
+        sagMm,
+        leftAttachmentX,
+        rightAttachmentX,
+      };
+    };
+    const sagAtScale = (scale) =>
+      Math.max(
+        ...state.rows.map((row, index) => {
+          const arc = arcFor(row, index, scale);
+          return arc.sagMm * scale;
+        }),
+      );
+    let lowerScale = Math.max(
+      ...state.rows.map(
+        (row, index) =>
+          baseSpanPx /
+          (row.full_length_mm + 2 * index * attachmentSpacingMm),
+      ),
+    );
+    const furthestAttachmentIndex = state.rows.length - 1;
+    const maximumScale =
+      furthestAttachmentIndex > 0
+        ? baseSpanPx /
+          (2 * furthestAttachmentIndex * attachmentSpacingMm)
+        : Number.POSITIVE_INFINITY;
+    let upperScale = Math.min(lowerScale * 2, maximumScale * (1 - 1e-9));
+    for (let iteration = 0; iteration < 64 && sagAtScale(upperScale) < 240; iteration += 1) {
+      if (upperScale >= maximumScale * (1 - 1e-9)) break;
+      lowerScale = upperScale;
+      upperScale = Math.min(upperScale * 2, maximumScale * (1 - 1e-9));
+    }
+    for (let iteration = 0; iteration < 48; iteration += 1) {
+      const scale = (lowerScale + upperScale) / 2;
+      if (sagAtScale(scale) > 240) upperScale = scale;
+      else lowerScale = scale;
+    }
+    const scale = lowerScale;
+    const anchorTopY = anchorTopPadding + (ribbonRiseMm + ribbonLayerOffsetMm) * scale;
+    const endpointY = anchorTopY + anchorHeight;
+    const arcs = state.rows.map((row, index) => arcFor(row, index, scale));
+    const maxSagPx = Math.max(...arcs.map((arc) => arc.sagMm * scale));
+    const svgHeight = endpointY + maxSagPx + 24;
+    const anchorWidth = 2 * anchorInset + furthestAttachmentIndex * attachmentSpacingMm * scale;
+    const rightAnchorX = width - leftAnchorX - anchorWidth;
+    const upperRibbonRiseMm = ribbonRiseMm + ribbonLayerOffsetMm;
+    const leftRibbonHorizontalLengthMm =
+      ribbonLengthMm - (Math.PI * ribbonRiseMm) / 2;
+    const rightRibbonHorizontalLengthMm =
+      ribbonLengthMm - (Math.PI * upperRibbonRiseMm) / 2;
+    const leftRibbonStartX = leftAnchorX + anchorWidth / 2;
+    const rightRibbonStartX = rightAnchorX + anchorWidth / 2;
+    const ribbons = `
+      <path d="M ${leftRibbonStartX} ${anchorTopY} A ${ribbonRiseMm * scale} ${ribbonRiseMm * scale} 0 0 1 ${leftRibbonStartX + ribbonRiseMm * scale} ${anchorTopY - ribbonRiseMm * scale} H ${leftRibbonStartX + (ribbonRiseMm + leftRibbonHorizontalLengthMm) * scale}"
+        fill="none" stroke="${ribbonColor(state.ribbon)}" stroke-width="${ribbonThicknessMm * scale}"
+        stroke-linecap="butt" stroke-opacity="0.82">
+        <title>Left ribbon: 100 mm long and 10 mm thick</title>
+      </path>
+      <path d="M ${rightRibbonStartX} ${anchorTopY} A ${upperRibbonRiseMm * scale} ${upperRibbonRiseMm * scale} 0 0 0 ${rightRibbonStartX - upperRibbonRiseMm * scale} ${anchorTopY - upperRibbonRiseMm * scale} H ${rightRibbonStartX - (upperRibbonRiseMm + rightRibbonHorizontalLengthMm) * scale}"
+        fill="none" stroke="${ribbonColor(state.ribbon)}" stroke-width="${ribbonThicknessMm * scale}"
+        stroke-linecap="butt" stroke-opacity="0.68">
+        <title>Right ribbon: 100 mm long and 10 mm thick</title>
+      </path>
+    `;
+    const paths = [...arcs]
+      .sort((left, right) => right.length - left.length)
+      .map(
+        ({ index, length, angle, radiusMm, leftAttachmentX, rightAttachmentX }, drawIndex) => `
+          <path
+            d="M ${leftAttachmentX} ${endpointY} A ${radiusMm * scale} ${radiusMm * scale} 0 ${angle > Math.PI ? 1 : 0} 0 ${rightAttachmentX} ${endpointY}"
+            fill="none"
+            stroke="${ribbonColor(state.ribbon)}"
+            stroke-opacity="${0.55 + (drawIndex / Math.max(1, arcs.length - 1)) * 0.4}"
+            stroke-width="3"
+            stroke-linecap="round">
+            <title>Strand ${index + 1}: ${length} mm</title>
+          </path>
+        `,
+      )
+      .join('');
+    const endPearls = arcs
+      .map(({ index, angle, radiusMm, leftAttachmentX, rightAttachmentX }) => {
+        const radiusPx = radiusMm * scale;
+        const centerX = (leftAttachmentX + rightAttachmentX) / 2;
+        const centerY = endpointY + radiusPx * (1 - Math.cos(angle / 2)) - radiusPx;
+        const circleRadius = (endPearlDiameterMm * scale) / 2;
+        const pearlCenters = [];
+
+        for (let pearlIndex = 0; pearlIndex < endPearlsPerSide; pearlIndex += 1) {
+          const distanceMm = (pearlIndex + 0.5) * endPearlDiameterMm;
+          const distanceAngle = distanceMm / radiusMm;
+          const leftAngle = Math.PI / 2 + angle / 2 - distanceAngle;
+          const rightAngle = Math.PI / 2 - angle / 2 + distanceAngle;
+          pearlCenters.push(
+            {
+              x: centerX + radiusPx * Math.cos(leftAngle),
+              y: centerY + radiusPx * Math.sin(leftAngle),
+              side: 'left',
+              pearlIndex,
+            },
+            {
+              x: centerX + radiusPx * Math.cos(rightAngle),
+              y: centerY + radiusPx * Math.sin(rightAngle),
+              side: 'right',
+              pearlIndex,
+            },
+          );
+        }
+
+        return pearlCenters
+          .map(
+            ({ x, y, side, pearlIndex }) => `
+              <circle cx="${x}" cy="${y}" r="${circleRadius}"
+                fill="${endPearlColor(state.end_pearl)}">
+                <title>Strand ${index + 1} ${side} end pearl ${pearlIndex + 1}: 2 mm</title>
+              </circle>
+            `,
+          )
+          .join('');
+      })
+      .join('');
+    const patternPearls = arcs
+      .map(({ index, angle, radiusMm, length, leftAttachmentX, rightAttachmentX }) => {
+        const pattern = state.rows[index].pattern;
+        if (!pattern.length) return '';
+
+        const radiusPx = radiusMm * scale;
+        const centerX = (leftAttachmentX + rightAttachmentX) / 2;
+        const centerY = endpointY - radiusPx * Math.cos(angle / 2);
+        const maxCenterOffsetMm =
+          length / 2 - endPearlSectionLengthMm - patternPearlDiameterMm / 2;
+        const maxStep = Math.floor(maxCenterOffsetMm / patternPearlDiameterMm);
+        const circleRadius = (patternPearlDiameterMm * scale) / 2;
+        const pearlCenters = [];
+
+        for (let step = 0; step <= maxStep; step += 1) {
+          const pearlId = pattern[step % pattern.length];
+          const offsetMm = step * patternPearlDiameterMm;
+          const positions =
+            step === 0
+              ? [{ distanceMm: length / 2, side: 'center' }]
+              : [
+                  { distanceMm: length / 2 - offsetMm, side: 'left' },
+                  { distanceMm: length / 2 + offsetMm, side: 'right' },
+                ];
+
+          for (const { distanceMm, side } of positions) {
+            const pointAngle =
+              Math.PI / 2 + angle / 2 - distanceMm / radiusMm;
+            pearlCenters.push({
+              x: centerX + radiusPx * Math.cos(pointAngle),
+              y: centerY + radiusPx * Math.sin(pointAngle),
+              pearlId,
+              side,
+              step,
+            });
+          }
+        }
+
+        return pearlCenters
+          .map(
+            ({ x, y, pearlId, side, step }) => `
+              <circle cx="${x}" cy="${y}" r="${circleRadius}"
+                fill="${pearlColor(pearlId)}">
+                <title>Strand ${index + 1} ${side} pattern pearl ${step + 1}: 5 mm ${escapeHtml(pearlId)}</title>
+              </circle>
+            `,
+          )
+          .join('');
+      })
+      .join('');
+    const attachmentPoints = arcs
+      .map(
+        ({ leftAttachmentX, rightAttachmentX }) => `
+          <circle cx="${leftAttachmentX}" cy="${endpointY}" r="1.5"
+            fill="${endBandColor(state.end_band)}" />
+          <circle cx="${rightAttachmentX}" cy="${endpointY}" r="1.5"
+            fill="${endBandColor(state.end_band)}" />
+        `,
+      )
+      .join('');
+
+    return `
+      <svg class="necklace-svg" viewBox="0 0 ${width} ${svgHeight}"
+        role="img"
+        aria-label="Necklace with two 100 millimeter long, 10 millimeter thick ribbons layered above the anchors, ${arcs.length} strands, 2 millimeter end pearls, and centered mirrored 5 millimeter pattern pearls.">
+        <rect x="${leftAnchorX}" y="${anchorTopY}" width="${anchorWidth}" height="${anchorHeight}"
+          fill="${endBandColor(state.end_band)}" />
+        <rect x="${rightAnchorX}" y="${anchorTopY}" width="${anchorWidth}" height="${anchorHeight}"
+          fill="${endBandColor(state.end_band)}" />
+        ${ribbons}
+        ${paths}
+        ${endPearls}
+        ${patternPearls}
+        ${attachmentPoints}
+      </svg>
+    `;
+  };
 
   const numberField = (label, value, path) => `
     <div class="field custom-number-field">
@@ -331,7 +624,10 @@ const initialNecklace: Necklace = {
         ${catalogGallery(
           'Choose end pearl',
           'end_pearl',
-          [...pearlOptions, { id: 'gold-pearl', label: 'Gold pearl', color: '#c9a45d', family: 'gold' }],
+          endPearlOptions.map((option) => ({
+            ...option,
+            family: option.id === 'gold-pearl' ? 'gold' : option.family,
+          })),
           state.end_pearl,
           'all',
         )}
@@ -364,7 +660,8 @@ const initialNecklace: Necklace = {
       <section class="customizer-section strands-section">
         <header class="section-heading">
           <div><span class="section-number">05</span><h2>Strands</h2></div>
-          <button type="button" class="secondary-button" data-action="add-row">+ Add strand</button>
+          <button type="button" class="secondary-button" data-action="add-row"
+            ${state.rows.length >= maxStrands ? 'disabled' : ''}>+ Add strand</button>
         </header>
         <div class="measurement-strip">
           ${numberField('End length', state.end_length_mm, 'end_length_mm')}
@@ -456,6 +753,14 @@ const initialNecklace: Necklace = {
     `;
 
     const code = encodeDesign();
+    necklaceVisualization.innerHTML = necklacePreview();
+    strandLengths.innerHTML = state.rows
+      .map(
+        (row, rowIndex) => `
+          <span>Strand ${rowIndex + 1}<strong>${escapeHtml(row.full_length_mm)} mm</strong></span>
+        `,
+      )
+      .join('');
     shareCode.textContent = code;
     history.replaceState(null, '', shareUrl());
     dataPreview.textContent = JSON.stringify(state, null, 2);
@@ -502,14 +807,24 @@ const initialNecklace: Necklace = {
       if (!path) return;
       const current = Number(getValue(path));
       if (!Number.isFinite(current)) return;
-      const next = Math.max(1, current + (button.dataset.action === 'increase-number' ? 0.5 : -0.5));
+      const minimum = path.startsWith('rows.')
+        ? minStrandLengthMm
+        : 1;
+      const next = Math.max(
+        minimum,
+        current + (button.dataset.action === 'increase-number' ? 0.5 : -0.5),
+      );
       setValue(path, String(next));
       render();
       return;
     }
 
     if (button.dataset.action === 'add-row') {
-      state.rows.push({ pattern: [], full_length_mm: 40 });
+      if (state.rows.length >= maxStrands) return;
+      const nextStrandLengthMm =
+        Math.max(...state.rows.map((row) => row.full_length_mm)) +
+        defaultStrandLengthDifferenceMm;
+      state.rows.push({ pattern: [], full_length_mm: nextStrandLengthMm });
       render();
       return;
     }
@@ -1067,6 +1382,11 @@ const initialNecklace: Necklace = {
     color: #fffdfa;
   }
 
+  .secondary-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
   .row {
     display: grid;
     gap: 14px;
@@ -1307,6 +1627,45 @@ const initialNecklace: Necklace = {
 
   .preview h2 {
     margin-bottom: 28px;
+  }
+
+  .necklace-visualization {
+    display: grid;
+    place-items: center;
+    min-height: 260px;
+    padding: 18px;
+    border: 1px solid #dcd3c6;
+    background: #f8f5ef;
+  }
+
+  .necklace-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 360px;
+    overflow: visible;
+  }
+
+  .strand-lengths {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .strand-lengths span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid #dcd3c6;
+    color: #766d62;
+    font-size: 11px;
+  }
+
+  .strand-lengths strong {
+    color: #332d27;
+    font-weight: 500;
   }
 
   .share-panel {
