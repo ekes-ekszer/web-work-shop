@@ -1,4 +1,4 @@
-# set windows-shell := ["C:\\Program Files\\Git\\bin\\sh.exe", "-c"]
+set windows-shell := ["C:\\Program Files\\Git\\bin\\sh.exe", "-c"]
 
 set dotenv-load := true
 
