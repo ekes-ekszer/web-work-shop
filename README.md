@@ -7,6 +7,15 @@ An Astro frontend with Rust data models and generated TypeScript bindings.
 - [Necklace customizer workflow](./docs/CUSTOMIZER_WORKFLOW.md)
 - [Software requirements specification](./docs/SRS.md)
 
+Export the project documentation, including rendered PlantUML diagrams, with:
+
+```sh
+just docs-pdf
+```
+
+This writes `docs/documentation.pdf`. The export requires Pandoc, PlantUML,
+Graphviz, and XeLaTeX to be installed and available on `PATH`.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 22.12 or newer
@@ -17,6 +26,7 @@ An Astro frontend with Rust data models and generated TypeScript bindings.
 - [`cargo-watch`](https://github.com/watchexec/cargo-watch) for development
   hot reloading
 - [just](https://github.com/casey/just#installation)
+- Pandoc, PlantUML, Graphviz, and XeLaTeX to export the project documentation
 
 ## Install
 
@@ -26,8 +36,12 @@ From the repository root, run:
 just install
 ```
 
-This installs the frontend dependencies and downloads the Rust dependencies.
-The repository automation scripts use Node.js and do not require Bash or `jq`.
+This installs the frontend dependencies, downloads the Rust dependencies, and
+tries to install missing PDF-export tools with apt, dnf, or pacman on Linux,
+Homebrew on macOS, or Chocolatey on Windows. The package manager may prompt
+for administrator authorization. If no supported package manager is
+available, install Pandoc, PlantUML, Graphviz, and XeLaTeX manually. The
+repository automation scripts use Node.js and do not require Bash or `jq`.
 
 ## Git hooks
 

@@ -5,6 +5,7 @@ set dotenv-load := true
 install:
     npm --prefix apps/frontend install
     cargo fetch --manifest-path apps/backend/Cargo.toml
+    node scripts/install-doc-dependencies.mjs
 
 setup-hooks:
     node .githooks/install.mjs
@@ -37,6 +38,9 @@ check:
 
 mcp-check:
     node scripts/verify-mcp.mjs
+
+docs-pdf:
+    node scripts/render-docs-pdf.mjs
 
 fmt:
     cargo fmt --manifest-path apps/backend/Cargo.toml

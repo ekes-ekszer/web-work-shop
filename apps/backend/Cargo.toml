@@ -4,5 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+quote = "1.0"
 serde = { version = "1.0", features = ["derive"] }
+syn = { version = "2.0", features = ["full"] }
 ts-rs = "12.0.1"

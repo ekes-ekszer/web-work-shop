@@ -177,6 +177,12 @@ A `Necklace` adatstruktúra fő mezői:
 
 Egy `NecklaceRow` a gyöngyazonosítók sorrendjét (`pattern`) és a sor teljes hosszát (`full_length_mm`) tárolja. A modellben szerepel továbbá `Pearl`, `Ribbon`, `EndBand`, `Color` és `Millimeters` típus is.
 
+#### Adatmodell osztálydiagramja
+
+Az osztálydiagram a Rust-adatmodell típusait és a mezőkön keresztül kifejezett kapcsolatokat mutatja. A `Necklace` sorokat értékként tartalmazza; a katalóguselemekre azonosítókon keresztül hivatkozik.
+
+<!-- generated-rust-data-model-class-diagram -->
+
 #### Adatbázisterv
 
 A jelenlegi verzió nem használ adatbázist, ezért adatbázis-séma és adatbázis-kapcsolat nincs. A konfiguráció a böngészőben áll össze, és megosztáskor Base64URL-kódolású JSON kerül az URL-be. A megosztható URL birtokában a terv visszatölthető; a kódolás önmagában nem jelent titkosítást.
