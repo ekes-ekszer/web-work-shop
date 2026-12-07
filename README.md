@@ -4,8 +4,9 @@ An Astro frontend with Rust data models and generated TypeScript bindings.
 
 ## Documentation
 
+- [Project and application documentation source](./docs/documentation.typ)
 - [Necklace customizer workflow](./docs/CUSTOMIZER_WORKFLOW.md)
-- [Software requirements specification](./docs/SRS.md)
+- [Software requirements specification source](./docs/SRS.typ)
 
 Export the project documentation, including rendered PlantUML diagrams, with:
 
@@ -13,8 +14,9 @@ Export the project documentation, including rendered PlantUML diagrams, with:
 just docs-pdf
 ```
 
-This writes `docs/documentation.pdf`. The export requires Pandoc, PlantUML,
-Graphviz, and XeLaTeX to be installed and available on `PATH`.
+This compiles `docs/documentation.typ` to `docs/documentation.pdf`, rendering
+its PlantUML sources as SVG images first. The export requires PlantUML,
+Graphviz, and Typst to be installed and available on `PATH`.
 
 ## Prerequisites
 
@@ -26,7 +28,7 @@ Graphviz, and XeLaTeX to be installed and available on `PATH`.
 - [`cargo-watch`](https://github.com/watchexec/cargo-watch) for development
   hot reloading
 - [just](https://github.com/casey/just#installation)
-- Pandoc, PlantUML, Graphviz, and XeLaTeX to export the project documentation
+- PlantUML, Graphviz, and Typst to export the project documentation
 
 ## Install
 
@@ -38,9 +40,10 @@ just install
 
 This installs the frontend dependencies, downloads the Rust dependencies, and
 tries to install missing PDF-export tools with apt, dnf, or pacman on Linux,
-Homebrew on macOS, or Chocolatey on Windows. The package manager may prompt
-for administrator authorization. If no supported package manager is
-available, install Pandoc, PlantUML, Graphviz, and XeLaTeX manually. The
+Snap for Typst on Ubuntu when available, Homebrew on macOS, or Winget for
+Typst and Chocolatey for the other tools on Windows. The package manager may
+prompt for administrator authorization. If no supported package manager is
+available, install PlantUML, Graphviz, and Typst manually. The
 repository automation scripts use Node.js and do not require Bash or `jq`.
 
 ## Git hooks

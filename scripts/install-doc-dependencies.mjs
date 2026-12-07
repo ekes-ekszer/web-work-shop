@@ -1,10 +1,9 @@
 import { spawnSync } from "node:child_process";
 
 const tools = [
-    { command: "pandoc", args: ["--version"], package: "pandoc" },
     { command: "plantuml", args: ["-version"], package: "plantuml" },
     { command: "dot", args: ["-V"], package: "graphviz" },
-    { command: "xelatex", args: ["--version"], package: "xelatex" },
+    { command: "typst", args: ["--version"], package: "typst" },
 ];
 
 function run(command, args) {
@@ -36,19 +35,19 @@ if (missing.length === 0) {
             command: "apt-get",
             checkArgs: ["--version"],
             installArgs: ["install", "-y"],
-            packages: { pandoc: "pandoc", plantuml: "plantuml", graphviz: "graphviz", xelatex: "texlive-xetex" },
+            packages: { plantuml: "plantuml", graphviz: "graphviz" },
         },
         {
             command: "dnf",
             checkArgs: ["--version"],
             installArgs: ["install", "-y"],
-            packages: { pandoc: "pandoc", plantuml: "plantuml", graphviz: "graphviz", xelatex: "texlive-xetex" },
+            packages: { plantuml: "plantuml", graphviz: "graphviz", typst: "typst" },
         },
         {
             command: "pacman",
             checkArgs: ["--version"],
             installArgs: ["-S", "--needed", "--noconfirm"],
-            packages: { pandoc: "pandoc-cli", plantuml: "plantuml", graphviz: "graphviz", xelatex: "texlive-bin" },
+            packages: { plantuml: "plantuml", graphviz: "graphviz", typst: "typst" },
         },
     ];
     const manager = managers.find(({ command, checkArgs }) => commandExists(command, checkArgs));
@@ -56,25 +55,42 @@ if (missing.length === 0) {
     if (!manager) {
         process.stdout.write("No supported Linux package manager found; install the missing PDF tools manually.\n");
     } else {
-        const packages = [...new Set(missing.map(({ package: packageName }) => manager.packages[packageName]))];
-        const privilege = process.getuid?.() === 0 ? [] : ["sudo"];
-        const command = privilege.length > 0 ? privilege[0] : manager.command;
-        const args = [...(privilege.length > 0 ? [manager.command] : []), ...manager.installArgs, ...packages];
-        run(command, args);
+        const packages = [...new Set(missing.map(({ package: packageName }) => manager.packages[packageName]).filter(Boolean))];
+        if (packages.length > 0) {
+            const privilege = process.getuid?.() === 0 ? [] : ["sudo"];
+            const command = privilege.length > 0 ? privilege[0] : manager.command;
+            const args = [...(privilege.length > 0 ? [manager.command] : []), ...manager.installArgs, ...packages];
+            run(command, args);
+        }
+        if (manager.command === "apt-get" && missing.some(({ package: packageName }) => packageName === "typst")) {
+            if (commandExists("snap", ["--version"])) {
+                const privilege = process.getuid?.() === 0 ? [] : ["sudo"];
+                run(privilege[0] ?? "snap", [...(privilege.length > 0 ? ["snap"] : []), "install", "typst"]);
+            } else {
+                process.stdout.write("Install Typst with Snap or a release binary to enable PDF export.\n");
+            }
+        }
     }
 } else if (process.platform === "darwin" && commandExists("brew", ["--version"])) {
-    const formulae = missing.filter(({ package: packageName }) => packageName !== "xelatex").map(({ package: packageName }) => packageName);
+    const formulae = missing.map(({ package: packageName }) => packageName);
     if (formulae.length > 0) {
         run("brew", ["install", ...formulae]);
     }
-    if (missing.some(({ package: packageName }) => packageName === "xelatex")) {
-        run("brew", ["install", "--cask", "mactex-no-gui"]);
+} else if (process.platform === "win32") {
+    const missingTypst = missing.some(({ package: packageName }) => packageName === "typst");
+    const packages = [...new Set(missing.filter(({ package: packageName }) => packageName !== "typst").map(({ package: packageName }) => packageName))];
+    if (missingTypst && commandExists("winget", ["--version"])) {
+        run("winget", ["install", "--id", "Typst.Typst", "--exact", "--accept-source-agreements", "--accept-package-agreements"]);
+    } else if (missingTypst) {
+        process.stdout.write("Install Typst with winget or a release binary to enable PDF export.\n");
     }
-} else if (process.platform === "win32" && commandExists("choco", ["--version"])) {
-    const packages = missing.map(({ package: packageName }) => packageName === "xelatex" ? "miktex" : packageName);
-    run("choco", ["install", "-y", ...new Set(packages)]);
+    if (packages.length > 0 && commandExists("choco", ["--version"])) {
+        run("choco", ["install", "-y", ...packages]);
+    } else if (packages.length > 0) {
+        process.stdout.write("Install PlantUML and Graphviz with Chocolatey or your preferred package manager.\n");
+    }
 } else {
     process.stdout.write(
-        "No supported package manager found; install Pandoc, PlantUML, Graphviz, and XeLaTeX manually.\n",
+        "No supported package manager found; install PlantUML, Graphviz, and Typst manually.\n",
     );
 }

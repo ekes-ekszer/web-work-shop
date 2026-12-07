@@ -5,6 +5,7 @@ node_modules/
 dist/
 .astro/
 target/
+docs/.generated/
 
 # ==========================================
 # Environment & Secrets
