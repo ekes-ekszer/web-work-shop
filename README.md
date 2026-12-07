@@ -4,11 +4,16 @@ An Astro frontend with Rust data models and generated TypeScript bindings.
 
 ## Documentation
 
-- [Project and application documentation source](./docs/documentation.typ)
+- [Product and technical documentation source](./docs/documentation.typ)
+- [Product and technical documentation PDF](./docs/documentation.pdf)
 - [Necklace customizer workflow](./docs/CUSTOMIZER_WORKFLOW.md)
 - [Software requirements specification source](./docs/SRS.typ)
+- [Project management plan source](./docs/project-management-plan.typ)
+- [Test management plan source](./docs/test-management.typ)
+- [Code review record source](./docs/code-review.typ)
 
-Export the project documentation, including rendered PlantUML diagrams, with:
+Build the single submission-ready product documentation PDF, including the
+SRS, project plan, test plan, review record, and rendered PlantUML diagrams:
 
 ```sh
 just docs-pdf

@@ -11,6 +11,8 @@ const outputPath = path.join(docsDirectory, "documentation.pdf");
 const sourceDiagrams = [
     { source: "diagrams/use-case.puml", output: "use-case.svg" },
     { source: "diagrams/architecture.puml", output: "architecture.svg" },
+    { source: "diagrams/activity.puml", output: "activity.svg" },
+    { source: "diagrams/sequence.puml", output: "sequence.svg" },
 ];
 
 function run(command, args, options = {}) {

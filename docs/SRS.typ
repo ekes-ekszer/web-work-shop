@@ -1,123 +1,130 @@
-= Software Requirements Specification (SRS)
+= Szoftverkövetelmény-specifikáció (SRS)
 <software-requirements-specification-srs>
 == Ékes Ékszer
-<ékes-ékszer>
-#strong[Version:] 0.0.1
-#strong[Status:] Draft
-#strong[Author(s):] Pal Anita, Berkeczi Róbert
-#strong[Date:] 2026.10.27
+<srs-title>
+#strong[Verzió:] 0.1.0
+#strong[Állapot:] A prototípushoz igazított alapkövetelmény; csapat általi jóváhagyásra vár
+#strong[Szerzők:] Pal Anita, Berkeczi Róbert
+#strong[Dátum:] 2026.12.07
 
 #line(length: 100%)
 
-== 1. Purpose and Product Scope
+== 1. Rendeltetés és termékhatókör
 <purpose-and-product-scope>
-Ékes Ékszer is planned as a web application for designing traditional Hungarian
-folk-dance necklaces. Buyers should be able to configure a necklace and share
-its specification with the artisan who will make it.
+Az Ékes Ékszer tervezett formájában olyan webalkalmazás, amely a magyar
+néptánchagyományok ihlette nyakláncok megtervezését teszi lehetővé. A vásárlók
+összeállíthatják a nyakláncot, majd megoszthatják annak specifikációját az
+ékszert elkészítő kézművessel.
 
-This specification separates the intended product from the current
-implementation. The repository contains an Astro frontend, Rust data models
-with generated TypeScript bindings, and a prototype necklace customizer. The
-prototype supports selecting necklace components, editing bead rows, and
-sharing designs through a URL; persistence, accounts, and ordering are not
-implemented.
+Ez a specifikáció különválasztja a tervezett terméket a jelenlegi
+megvalósítástól. A repository egy Astro frontendet, generált TypeScript-
+kötésekkel rendelkező Rust-adatmodelleket és egy nyaklánc-testreszabó
+prototípust tartalmaz. A prototípusban kiválaszthatók a nyaklánc elemei,
+szerkeszthetők a gyöngysorok, és URL-en keresztül megoszthatók a tervek; a
+tartós mentés, a fiókkezelés és a rendelés még nincs megvalósítva.
 
-=== 1.1 In Scope
+=== 1.1 A hatókör része
 <in-scope>
-- Configure necklace strands and their bead patterns.
-- Preview a design while it is being configured.
-- Produce a design specification that can be shared with the artisan.
-- Provide a foundation for the artisan to review customer designs.
+- A nyakláncsorok és gyöngymintáik összeállítása.
+- A terv előnézetének megjelenítése szerkesztés közben.
+- A kézművessel megosztható tervspecifikáció előállítása.
+- Alap biztosítása a vásárlói tervek kézműves általi megtekintéséhez.
 
-=== 1.2 Out of Scope for the Current Implementation
+=== 1.2 A jelenlegi megvalósítás hatókörén kívül
 <out-of-scope-for-the-current-implementation>
-- Customer accounts, authentication, and authorization.
-- Online payments, order fulfillment, or inventory management.
-- Artisan catalog administration.
-- Email delivery, PDF generation, and image export.
+- Vásárlói fiókok, hitelesítés és jogosultságkezelés.
+- Online fizetés, rendelésteljesítés és készletkezelés.
+- A kézműves katalógusának adminisztrációja.
+- E-mailes kézbesítés, PDF-generálás és képexport.
 
-== 2. Users and Roles
+== 2. Felhasználók és szerepkörök
 <users-and-roles>
-The current application has no user accounts or role-based access control.
+A jelenlegi alkalmazásban nincsenek felhasználói fiókok vagy szerepkör-alapú
+hozzáférés-vezérlés.
 
-== 3. Functional Requirements
+== 3. Funkcionális követelmények
 <functional-requirements>
-The requirements in this section describe the planned product. The current
-prototype implements part of the customizer and design-sharing requirements;
-section 5 summarizes the implemented functionality.
+Az ebben a fejezetben szereplő követelmények a tervezett terméket írják le. A
+jelenlegi prototípus részben megvalósítja a testreszabásra és a tervmegosztásra
+vonatkozó követelményeket; a megvalósított funkciókat az 5. fejezet foglalja
+össze.
 
-=== 3.1 Necklace Design
+=== 3.1 Nyaklánctervezés
 <necklace-design>
-- #strong[FR-3.1.1:] The application shall let the buyer configure the number of necklace strands.
-- #strong[FR-3.1.2:] The application shall let the buyer choose beads from a product catalog, including the available types, sizes, materials, and colors.
-- #strong[FR-3.1.3:] The application shall let the buyer define the bead sequence for each strand.
-- #strong[FR-3.1.4:] The application shall display a visual preview of the current design and update it when the configuration changes.
-- #strong[FR-3.1.5:] The application shall let the buyer configure applicable necklace measurements and fastening options.
+- #strong[FR-3.1.1:] A rendszer tegye lehetővé a vásárló számára a nyakláncsorok számának beállítását.
+- #strong[FR-3.1.2:] A rendszer tegye lehetővé, hogy a vásárló a termékkatalógusból válasszon gyöngyöket az elérhető típus, méret, anyag és szín alapján.
+- #strong[FR-3.1.3:] A rendszer tegye lehetővé a gyöngyök sorrendjének megadását minden nyakláncsorban.
+- #strong[FR-3.1.4:] A rendszer jelenítse meg az aktuális terv vizuális előnézetét, és frissítse azt a konfiguráció módosításakor.
+- #strong[FR-3.1.5:] A rendszer tegye lehetővé az alkalmazandó nyakláncméretek és zárási módok beállítását.
 
-=== 3.2 Design Specification and Sharing
+=== 3.2 Tervspecifikáció és megosztás
 <design-specification-and-sharing>
-- #strong[FR-3.2.1:] The application shall provide a readable summary of a completed design for the artisan.
-- #strong[FR-3.2.2:] The application shall let the buyer share a saved design with the artisan.
-- #strong[FR-3.2.3:] The design summary shall include enough information to identify the selected beads, their sequence, and quantities.
+- #strong[FR-3.2.1:] A rendszer adjon áttekinthető összefoglalót az elkészült tervről a kézműves számára.
+- #strong[FR-3.2.2:] A rendszer tegye lehetővé, hogy a vásárló megossza a mentett tervet a kézművessel.
+- #strong[FR-3.2.3:] A terv összefoglalója tartalmazzon elegendő információt a kiválasztott gyöngyök, azok sorrendje és mennyisége azonosításához.
 
-The storage format, retention period, and sharing mechanism have not yet been
-selected. Export formats and email delivery are not required by the current
-implementation.
+A tárolási formátum, a megőrzési idő és a megosztás módja még nincs
+meghatározva. Az exportformátumok és az e-mailes kézbesítés nem követelményei a
+jelenlegi megvalósításnak.
 
-== 4. Non-Functional Requirements
+== 4. Nem funkcionális követelmények
 <non-functional-requirements>
-- #strong[Maintainability:] The frontend shall remain independently buildable and runnable.
-- #strong[Compatibility:] The application shall be usable in current desktop and mobile web browsers when the product UI is implemented.
-- #strong[Security:] Any future persistence or sharing feature shall protect customer design data and restrict access to saved designs as appropriate. Authentication and the required access model remain to be specified.
-- #strong[Performance and availability targets:] Numerical targets have not yet been established and shall be defined before production deployment.
+- #strong[Karbantarthatóság:] A frontend maradjon önállóan buildelhető és futtatható.
+- #strong[Kompatibilitás:] A termékfelület megvalósítása után az alkalmazás legyen használható az aktuális asztali és mobilböngészőkben.
+- #strong[Biztonság:] A később megvalósuló mentési és megosztási funkciók védjék a vásárlói tervadatokat, és szükség szerint korlátozzák a mentett tervekhez való hozzáférést. A hitelesítés és a szükséges hozzáférési modell még meghatározandó.
+- #strong[Teljesítmény- és rendelkezésreállási célok:] Számszerű célértékek még nincsenek; ezeket az éles üzembe állítás előtt meg kell határozni.
 
-== 5. Current Implementation and Architecture
+== 5. Jelenlegi megvalósítás és architektúra
 <current-implementation-and-architecture>
-=== 5.1 Repository Components
+=== 5.1 A repository összetevői
 <repository-components>
 #align(center)[#table(
     columns: 2,
     align: (col, row) => (left, left).at(col),
     inset: 6pt,
-    [Component], [Current implementation],
-    [Frontend], [Astro 7 application in `apps/frontend`, with the Astro React integration configured.],
-    [Necklace customizer],
-    [Browser-based prototype for selecting necklace components, editing bead rows, and sharing designs through a URL.],
+    [Összetevő], [Jelenlegi megvalósítás],
+    [Frontend], [Astro 7 alkalmazás az `apps/frontend` könyvtárban, Astro React-integrációval.],
+    [Nyaklánc-testreszabó],
+    [Böngészőben futó prototípus a nyaklánc elemeinek kiválasztására, a gyöngysorok szerkesztésére és a tervek URL-en keresztüli megosztására.],
 
-    [Data storage], [No database or persistent storage is configured.],
-    [Local development],
-    [The root `justfile` provides commands to run, build, and check the frontend and data-model library.],
+    [Adattárolás], [Nincs adatbázis vagy tartós adattárolás beállítva.],
+    [Helyi fejlesztés],
+    [A gyökérkönyvtárban található `justfile` parancsokat biztosít a frontend és az adatmodell-könyvtár futtatásához, buildeléséhez és ellenőrzéséhez.],
   )
 ]
 
-== 6. User Interface References
+== 6. Felhasználói felületre vonatkozó hivatkozások
 <user-interface-references>
-- #strong[Figma Board:] #link(
+- #strong[Figma-terv:] #link(
     "https://www.figma.com/design/uZC856mBdonOGqfALBivDy/Untitled?node-id=0-1&p=f&t=L9xWF1Tnb3o1mp65-0",
-  )[Ékes Ékszer design]
-- #strong[Customizer workflow:] #link("./CUSTOMIZER_WORKFLOW.md")[Necklace customizer user workflow]
-- #strong[Planned primary components:]
-  - Necklace preview.
-  - Strand and bead selection controls.
-  - Design summary for the artisan.
+  )[Ékes Ékszer terve]
+- #strong[Testreszabó felhasználói folyamata:] #link(
+    "./CUSTOMIZER_WORKFLOW.md",
+  )[A nyaklánc-testreszabó felhasználói folyamata]
+- #strong[Tervezett fő felületi elemek:]
+  - A nyaklánc előnézete.
+  - Nyakláncsor- és gyöngyválasztó vezérlők.
+  - Tervösszefoglaló a kézműves számára.
 
-The current prototype provides controls for selecting necklace components,
-editing bead rows, and sharing designs through a URL. Persistent storage, user
-accounts, and the artisan review workflow are not implemented.
+A jelenlegi prototípus vezérlőket biztosít a nyaklánc elemeinek kiválasztásához,
+a gyöngysorok szerkesztéséhez és a tervek URL-en keresztüli megosztásához. A
+tartós adattárolás, a felhasználói fiókok és a kézműves általi felülvizsgálati
+folyamat még nincs megvalósítva.
 
-== 7. Data and External Dependencies
+== 7. Adatok és külső függőségek
 <data-and-external-dependencies>
-The current application has no database, external service, or product-specific
-integration. A bead catalog, design persistence, and a sharing mechanism will
-be selected when those capabilities are implemented. PDF/image export for
-necklace designs and email services are not part of the product scope; the
-repository's documentation PDF is generated as a development task.
+A jelenlegi alkalmazás nem használ adatbázist, külső szolgáltatást vagy
+termékspecifikus integrációt. A gyöngykatalógus, a tervtárolás és a megosztás
+módja a kapcsolódó funkciók megvalósításakor kerül kiválasztásra. A nyaklánc-
+tervek PDF- vagy képexportja és az e-mail-szolgáltatások nem részei a
+termékhatókörnek; a repository dokumentációs PDF-je fejlesztési feladatként
+készül.
 
-== 8. Delivery Roadmap
+== 8. Megvalósítási ütemterv
 <delivery-roadmap>
-- ☒ #strong[Foundation:] Establish the Astro frontend, Rust data models, and root development commands.
-- ☐ #strong[Design experience:] Implement strand and bead configuration with a live preview.
-- ☐ #strong[Design summary:] Produce an artisan-readable specification.
-- ☐ #strong[Persistence and sharing:] Select and implement storage and a way to share saved designs.
-- ☐ #strong[Artisan workflow:] Define and implement how artisans access customer specifications.
-- ☐ #strong[Production readiness:] Define measurable performance, security, accessibility, and deployment requirements; validate the application against them.
+- ☒ #strong[Alapok:] Az Astro frontend, a Rust-adatmodellek és a gyökérkönyvtár fejlesztői parancsainak kialakítása.
+- ◐ #strong[Tervezési folyamat:] Az elemek kiválasztása, valamint a nyakláncsorok és gyöngyök szerkesztése elkészült; külön vizuális nyaklánc-előnézet nincs.
+- ◐ #strong[Tervösszefoglaló:] JSON-előnézet rendelkezésre áll; a kézműves munkáját támogató tervspecifikáció még nincs megvalósítva.
+- ◐ #strong[Adattárolás és megosztás:] Az URL-kódolású tervmegosztás elkészült; szerveroldali adattárolás és mentett tervek nincsenek.
+- ☐ #strong[Kézműves-munkafolyamat:] Meg kell határozni és meg kell valósítani, hogyan férnek hozzá a kézművesek a vásárlói tervspecifikációkhoz.
+- ☐ #strong[Éles üzemre felkészítés:] Mérhető teljesítmény-, biztonsági, akadálymentességi és telepítési követelményeket kell meghatározni, majd ezek teljesülését ellenőrizni.

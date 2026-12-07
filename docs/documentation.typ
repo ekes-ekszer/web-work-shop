@@ -1,236 +1,179 @@
 = Ékes Ékszer
 <ékes-ékszer>
-== Projekt- és alkalmazásdokumentáció
-<projekt--és-alkalmazásdokumentáció>
-#strong[Verzió:] 1.0 \
-#strong[Dátum:] 2026. november 29. \
-#strong[Projekt:] Web Work Shop
+== Termék- és műszaki dokumentáció
+<termék-és-műszaki-dokumentáció>
+#strong[Verzió:] 1.1 \\
+#strong[Dátum:] 2026. december 7. \\
+#strong[Termék:] Ékes Ékszer
 
 #line(length: 100%)
 
 == Tartalomjegyzék
 <tartalomjegyzék>
-+ #link(<bevezető>)[Bevezető]
-+ #link(<a-projekt-célja>)[A projekt célja]
-+ #link(<követelményspecifikáció>)[Követelményspecifikáció]
-  - #link(<felhasználói-követelmények>)[3.1 Felhasználói követelmények]
-  - #link(<rendszerkövetelmények>)[3.2 Rendszerkövetelmények]
-+ #link(<tervezés>)[Tervezés]
-  - #link(<architektúra>)[4.1 Architektúra]
-  - #link(<modulok-és-adatmodell>)[4.2 Modulok és adatmodell]
-  - #link(<felhasználói-felület-terve>)[4.3 Felhasználói felület terve]
-  - #link(<projektmenedzsment-github-és-kanban>)[4.4 Projektmenedzsment]
-  - #link(<schematic>)[4.5 Schematic]
-+ #link(<az-alkalmazás-működése>)[Az alkalmazás működése]
-  - #link(<a-felület-konkrét-megvalósítása>)[5.1 A felület konkrét megvalósítása]
-  - #link(<hardver--és-futtatási-környezet>)[5.2 Hardver- és futtatási környezet]
-+ #link(<összegzés>)[Összegzés]
-  - #link(<további-fejlesztési-lehetőségek>)[6.1 További fejlesztési lehetőségek]
-+ #link(<software-requirements-specification-srs>)[Software Requirements Specification]
++ #link(<termékáttekintés>)[Termékáttekintés]
++ #link(<termékhatókör>)[Termék és hatókör]
++ #link(<felhasználói-igények>)[Felhasználói igények]
++ #link(<technikai-kialakítás>)[Technikai kialakítás]
+  - #link(<architektúra>)[Architektúra és adatmodell]
+  - #link(<felhasználói-élmény>)[Felhasználói élmény]
+  - #link(<technológiai-döntések>)[Technológiai döntések]
+  - #link(<fejlesztési-munkafolyamat>)[Fejlesztési munkafolyamat]
++ #link(<működés-és-minőség>)[Működés és minőség]
+  - #link(<tervkészítési-folyamat>)[Tervkészítési folyamat]
+  - #link(<minőségellenőrzés>)[Minőségellenőrzés]
++ #link(<termékállapot>)[Jelenlegi állapot és termékirány]
++ #link(<software-requirements-specification-srs>)[Szoftverkövetelmény-specifikáció]
++ #link(<appendix-project-management>)[Projektmenedzsment-terv]
++ #link(<appendix-test-management>)[Tesztmenedzsment-terv]
++ #link(<appendix-code-review>)[Kódreview-nyilvántartás]
 
 #pagebreak()
-== 1. Bevezető
-<bevezető>
-Az Ékes Ékszer egy hagyományos magyar népi ékszerek ihlette webes projekt. A jelenlegi alkalmazás egy márkabemutató oldalt és egy nyaklánc-testreszabó felületet tartalmaz. A látogató kiválaszthatja a nyaklánc szalagját, végdíszét és zárógyöngyét, majd beállíthatja a gyöngysorokat és azok méreteit.
+== 1. Termékáttekintés
+<termékáttekintés>
+Az Ékes Ékszer egy webes nyaklánctervező, amely a magyar néptánchagyományok ihlette ékszerek személyre szabását teszi lehetővé. A látogató kiválaszthatja a szalagot, a végdíszt és a zárógyöngyöt, megszerkesztheti a gyöngysorokat, majd megoszthatja a tervet.
 
-A projekt technológiai alapját az Astro frontend és egy Rust nyelven definiált adatmodell adja. Az adatmodellből a `ts-rs` könyvtár TypeScript-típusokat generál, így a frontend és a Rust-modellek egymással összhangban álló adatszerkezeteket használhatnak.
+A jelenlegi alkalmazás egy márkabemutató oldalt és egy böngészőben futó szerkesztőt tartalmaz. A látogató fiók nélkül készíthet konfigurációt. Nincs szerveroldali API, tartós mentés, rendeléskezelés vagy fizetés.
 
-Ez a dokumentáció az elkészült prototípust írja le. A szerkesztő böngészőoldalon működik; jelenleg nincs mögötte adatbázis, felhasználói fiók, rendelési folyamat vagy szerveroldali API.
+Ez a dokumentum a termék jelenlegi viselkedését, technikai felépítését és a repositoryból alátámasztható tervezési indokokat foglalja össze. A részletes, azonosítókkal ellátott követelmények külön SRS-ben találhatók.
 
-== 2. A projekt célja
-<a-projekt-célja>
-A projekt célja egy vizuálisan igényes, könnyen kezelhető felület létrehozása, ahol a látogató személyre szabhat egy népi ékszer ihlette nyakláncot, és a konfigurációt megosztható formában továbbadhatja.
+== 2. Termék és hatókör
+<termékhatókör>
+Az elsődleges felhasználó olyan vásárló, aki nyakláncot szeretne összeállítani és a tervét az ékszert elkészítő kézművessel megosztani. A kézműves oldali átvétel jelenleg még nem része az alkalmazásnak.
 
-A jelenlegi változat céljai:
+A prototípusban elérhető a komponensek kiválasztása, a gyöngysorok és méretek szerkesztése, a JSON-előnézet, valamint az URL-en keresztüli megosztás. A terv a `design` URL-paraméterben, Base64URL-kódolású JSON-ként utazik. Ez megoszthatóvá teszi a konfigurációt, de nem jelent titkosítást vagy szerveroldali tárolást.
 
-- a márka történetének és értékeinek bemutatása;
-- a szalag, a végdísz és a zárógyöngy kiválasztásának lehetővé tétele;
-- gyöngysorok összeállítása és méretezése;
-- a konfiguráció adatainak megjelenítése;
-- a terv megosztása URL-lel vagy kóddal;
-- a frontend és a Rust-adatmodell közötti típuskapcsolat bemutatása.
+== 3. Felhasználói igények
+<felhasználói-igények>
+A tervezési folyamatnak lehetővé kell tennie, hogy a vásárló gyorsan kiválassza az ékszer fő elemeit, áttekintse a gyöngysorok konfigurációját, majd a tervet továbbítható formában kapja meg. A szerkesztés fiók nélkül indul; a megosztott hivatkozás a prototípusban magát a tervet tartalmazza.
 
-A prototípus nem kezel fizetést, készletet, rendelést vagy ügyféladatokat.
-
-== 3. Követelményspecifikáció
-<követelményspecifikáció>
-=== 3.1 Felhasználói követelmények
-<felhasználói-követelmények>
-A felhasználó fiók létrehozása nélkül:
-
-+ megnyithatja az alkalmazás bemutatóoldalát és a nyaklánc-szerkesztőt;
-+ kiválaszthatja a szalagot, a végdíszt és a zárógyöngyöt;
-+ szín szerint szűrheti a szalag- és végdísz-katalógust;
-+ kiválaszthatja az újonnan hozzáadandó gyöngy alapszínét;
-+ hozzáadhat, szerkeszthet, kiüríthet vagy eltávolíthat gyöngysorokat és gyöngyöket;
-+ módosíthatja a sorok és a nyaklánc végének hosszát;
-+ megoszthatja a konfigurációt URL-lel vagy kóddal.
-
-A megosztás a terv adatait az URL `design` paraméterében hordozza. Ez nem felhasználói fiókhoz kötött, szerveren tárolt terv.
-
-==== Használatieset-diagram
-<használatieset-diagram>
+==== Fő felhasználói esetek
+<fő-felhasználói-esetek>
 #image(".generated/use-case.svg", width: 100%)
 
-#pagebreak()
-=== 3.2 Rendszerkövetelmények
-<rendszerkövetelmények>
-==== 3.2.1 Funkcionális követelmények
-<funkcionális-követelmények>
-#align(center)[#table(
-    columns: 3,
-    align: (col, row) => (auto, auto, auto).at(col),
-    inset: 6pt,
-    [Azonosító], [Követelmény], [Állapot],
-    [F-01], [A rendszer jelenítsen meg bemutatóoldalt a márka történetével és értékeivel.], [Megvalósítva],
-    [F-02], [A felhasználó választhasson szalagot, végdíszt és zárógyöngyöt.], [Megvalósítva],
-    [F-03], [A szalag- és végdísz-katalógus szín szerint szűrhető legyen.], [Megvalósítva],
-    [F-04], [A felhasználó adhasson hozzá gyöngysort, és módosíthassa annak hosszát.], [Megvalósítva],
-    [F-05],
-    [A felhasználó gyöngyöket adhasson a sorhoz, cserélhesse a színüket, illetve üríthesse a sort.],
-    [Megvalósítva],
+A funkcionális és nem funkcionális követelmények, azonosítóik és megvalósítási állapotuk a #link(<software-requirements-specification-srs>)[Szoftverkövetelmény-specifikációban] találhatók, a dokumentum végén.
 
-    [F-06], [A konfiguráció adatai olvasható formában jelenjenek meg.], [Megvalósítva],
-    [F-07], [A konfiguráció URL-lel vagy kóddal megosztható legyen.], [Megvalósítva],
-    [F-08], [Sikertelen vágólap-másolás esetén a kód kézzel is kijelölhető legyen.], [Megvalósítva],
-    [F-09], [A tervek szerveren történő mentése és a felhasználói fiókok kezelése.], [Nincs megvalósítva],
-    [F-10], [Rendelés és online fizetés kezelése.], [Nincs megvalósítva],
-  )
-]
-
-==== 3.2.2 Nem funkcionális követelmények
-<nem-funkcionális-követelmények>
-- #strong[Karbantarthatóság:] a frontend és az adatmodell elkülönített csomagokban található.
-- #strong[Típusbiztonság:] a Rust-modellekből generált TypeScript-típusok biztosítják a közös adatstruktúrákat.
-- #strong[Használhatóság:] a szerkesztő számozott lépésekre bontja a testreszabást, a kiválasztásokat pedig látható állapotjelzésekkel mutatja.
-- #strong[Akadálymentesség:] a felület szemantikus HTML-elemeket, megnevezett vezérlőket és billentyűzetes kezelést alkalmaz. A gyöngyszín-választó nyílbillentyűkkel, Home, End és Escape billentyűkkel is kezelhető.
-- #strong[Kompatibilitás:] a felület reszponzív stílusokat tartalmaz. A támogatott böngészők köre és a hozzájuk tartozó teszteredmények nincsenek rögzítve.
-- #strong[Teljesítmény, biztonság és rendelkezésre állás:] számszerű célértékek nincsenek meghatározva. A terv megosztása URL-paraméterrel történik, nem titkosított vagy hozzáférés-vezérelt tárolással.
-
-== 4. Tervezés
-<tervezés>
-=== 4.1 Architektúra
+== 4. Technikai kialakítás
+<technikai-kialakítás>
+=== 4.1 Architektúra és adatmodell
 <architektúra>
-A rendszer jelenlegi felépítése kliensoldali. Az Astro szolgáltatja az oldalakat és a komponenseket; a szerkesztő állapotát és műveleteit a böngészőben futó JavaScript kezeli. A Rust-csomag adatmodelleket definiál, és ezekből generálódnak a frontend által használt TypeScript-típusok.
+Az Astro szolgáltatja az oldalakat és az Astro-komponenseket. A nyaklánc-testreszabó állapota és interakciói a böngészőben futnak. A Rust-csomag a nyaklánc adatmodelljét határozza meg; a belőle generált TypeScript-kötéseket használja a frontend.
 
-Jelenleg nincs backend HTTP API, adatbázis vagy tartós szerveroldali adattárolás.
+A jelenlegi architektúrában nincs HTTP API, adatbázis vagy tartós szerveroldali adattárolás.
 
 #image(".generated/architecture.svg", width: 100%)
 
-=== 4.2 Modulok és adatmodell
 <modulok-és-adatmodell>
 #align(center)[#table(
-    columns: 2,
-    align: (col, row) => (auto, auto).at(col),
-    inset: 6pt,
-    [Modul], [Felelősség],
-    [Astro oldalak], [A bemutatóoldal és a `/create` útvonal megjelenítése.],
-    [`NecklaceCustomizer.astro`],
-    [A szerkesztő felülete, a konfiguráció állapota, a katalógusok, a gyöngysor-műveletek és a megosztás kezelése.],
+  columns: 2,
+  align: (col, row) => (auto, auto).at(col),
+  inset: 6pt,
+  [Modul], [Felelősség],
+  [Astro oldalak], [A bemutatóoldal és a `/create` útvonal megjelenítése.],
+  [`NecklaceCustomizer.astro`],
+  [A konfiguráció állapota, a katalógusválasztás, a gyöngysor-műveletek és a megosztás kezelése.],
 
-    [`Layout.astro`], [Közös HTML-váz, metaadatok és oldalelrendezés.],
-    [Rust `necklace` modell], [A nyaklánc, a sorok, a gyöngyök, a szalag és a végdísz adatstruktúráinak meghatározása.],
-    [Generált TypeScript-típusok], [A Rust-adatmodellek frontendoldali típusainak biztosítása.],
-  )
-]
+  [Rust `necklace` modell], [A nyaklánc, a sorok, a gyöngyök, a szalag és a végdísz adatstruktúráinak meghatározása.],
+  [Generált TypeScript-típusok], [A Rust-adatmodell frontendoldali típusainak biztosítása.],
+)]
 
-A `Necklace` adatstruktúra fő mezői:
+A `Necklace` a sorokat (`rows`), a kiválasztott szalagot (`ribbon`), végdíszt (`end_band`), zárógyöngyöt (`end_pearl`) és a nyaklánc végének méretét (`end_length_mm`) tárolja. A `NecklaceRow` a gyöngyazonosítók sorrendjét (`pattern`) és a sor hosszát (`full_length_mm`) tartalmazza.
 
-#align(center)[#table(
-    columns: 2,
-    align: (col, row) => (auto, auto).at(col),
-    inset: 6pt,
-    [Mező], [Jelentés],
-    [`rows`], [A nyaklánc gyöngysorainak listája.],
-    [`ribbon`], [A kiválasztott szalag azonosítója.],
-    [`end_band`], [A kiválasztott végdísz azonosítója.],
-    [`end_pearl`], [A kiválasztott zárógyöngy azonosítója.],
-    [`end_length_mm`], [A nyaklánc végének hossza milliméterben.],
-  )
-]
-
-Egy `NecklaceRow` a gyöngyazonosítók sorrendjét (`pattern`) és a sor teljes hosszát (`full_length_mm`) tárolja. A modellben szerepel továbbá `Pearl`, `Ribbon`, `EndBand`, `Color` és `Millimeters` típus is.
-
-==== Adatmodell osztálydiagramja
-<adatmodell-osztálydiagramja>
-Az osztálydiagram a Rust-adatmodell típusait és a mezőkön keresztül kifejezett kapcsolatokat mutatja. A `Necklace` sorokat értékként tartalmazza; a katalóguselemekre azonosítókon keresztül hivatkozik.
+==== Adatmodell-ábra
+<adatmodell-ábra>
+A modellábra a Rust forrásából generálódik, ezért a típusokat és kapcsolatokat a megvalósított modell alapján jeleníti meg.
 
 #image(".generated/data-model.svg", width: 100%)
 
-==== Adatbázisterv
-<adatbázisterv>
-A jelenlegi verzió nem használ adatbázist, ezért adatbázis-séma és adatbázis-kapcsolat nincs. A konfiguráció a böngészőben áll össze, és megosztáskor Base64URL-kódolású JSON kerül az URL-be. A megosztható URL birtokában a terv visszatölthető; a kódolás önmagában nem jelent titkosítást.
+=== 4.2 Felhasználói élmény
+<felhasználói-élmény>
+A szerkesztő a komponensválasztást és a gyöngysor-építést elkülönített szakaszokba rendezi. Látható kiválasztási állapotokat, színmintákat és billentyűzettel kezelhető gyöngyszín-választót használ. A részletes kezelési lépéseket a [nyaklánc-testreszabó útmutató](CUSTOMIZER_WORKFLOW.md) mutatja be.
 
-=== 4.3 Felhasználói felület terve
-<felhasználói-felület-terve>
-A szerkesztő öt fő, számozott szekcióból áll:
+=== 4.3 Technológiai döntések
+<technológiai-döntések>
+A repository nem tartalmaz a fejlesztés idején rögzített architektúra-döntési naplót. Az alábbi indoklás a jelenlegi implementáció és függőségek alapján foglalja össze az előnyöket és a kompromisszumokat; nem állítja, hogy ezek a döntések korabeli jegyzőkönyvben szerepeltek.
 
-+ szalag kiválasztása;
-+ végdísz kiválasztása;
-+ zárógyöngy kiválasztása;
-+ az új gyöngyök alapszínének beállítása;
-+ gyöngysorok és méretek szerkesztése.
+#align(center)[#table(
+  columns: 3,
+  align: (col, row) => (auto, auto, auto).at(col),
+  inset: 6pt,
+  [Választás], [Indoklás], [Kompromisszum vagy állapot],
+  [Astro],
+  [A márkabemutató és terméktartalom kevés kliensoldali interakciót igényel; az Astro mellett a testreszabó böngészőoldali JavaScriptet futtathat.],
+  [A szerkesztő állapotkezelését saját kliensoldali kód valósítja meg; a bonyolultabb interakciók növelhetik a karbantartási költséget.],
 
-A katalógusok kártyákat és színmintákat használnak. A gyöngysor hossza léptetővezérlővel állítható. Egy már felvett gyöngyre kattintva színválasztó jelenik meg. A megosztási panel a kódot, a másolási lehetőségeket és a konfiguráció JSON-előnézetét tartalmazza.
+  [Rust és Serde],
+  [A nyaklánc konfigurációja explicit, szerializálható típusokban szerepel, ezért az adatmodell a frontendtől függetlenül ellenőrizhető.],
+  [A modell módosításakor a frontendkötéseket újra kell generálni.],
 
-A felület reszponzív CSS-szabályokat tartalmaz. A bemutatóoldal mobilnézetben egymás alá rendezi a fő tartalmi blokkokat, és elrejti a navigáció kevésbé fontos elemeit.
+  [`ts-rs`],
+  [A TypeScript-típusokat a Rust-modellekből generálja, csökkentve a két nyelvben külön karbantartott szerződések eltérésének kockázatát.],
+  [A generálási lépést a fejlesztői munkafolyamatban fenn kell tartani.],
 
-=== 4.4 Projektmenedzsment – GitHub és Kanban
-<projektmenedzsment-github-és-kanban>
-A repository README-je GitHub-issue-khoz kapcsolódó munkafolyamatot dokumentál. Az ágak elnevezése követheti az issue típusát, területét és számát; a pull request címei Conventional Commits formátumhoz igazodnak. A projekt gyökérkönyvtárában található `justfile` automatizálja többek között a fejlesztői indítást, a buildet és az ellenőrzéseket.
+  [`syn` és `quote`],
+  [A Rust forrás AST-ként dolgozható fel, így a modellábra közvetlenül a mezőkből és típuskapcsolatokból állítható elő.],
+  [Fejlesztői dokumentációs eszközök; nem futásidejű alkalmazásfüggőségek.],
 
-A konkrét Kanban-tábla állapota és a feladatok aktuális oszlopai a forráskódból nem állapíthatók meg. Ezeket a dokumentáció véglegesítése előtt az aktuális GitHub-projekt alapján kell kiegészíteni.
+  [Kliensoldali állapot és URL-megosztás],
+  [A terv szerver és adatbázis nélkül visszaállítható a megosztott hivatkozásból, ami illeszkedik a prototípus hatóköréhez.],
+  [Az URL nem titkos és mérete korlátozott; ez nem helyettesíti a tartós vagy hozzáférés-vezérelt tárolást.],
 
-=== 4.5 Schematic
-<schematic>
-A projektben nincs külön hardveres kapcsolási rajz vagy elektronikai egység. A rendszer webalkalmazásból és a hozzá tartozó fejlesztői eszközökből áll.
+  [Astro React-integráció],
+  [Az integráció és a React-csomagok konfigurálva vannak a frontendben.],
+  [A jelenlegi testreszabó Astro-komponens és natív böngészőoldali JavaScript; Reactet jelenleg nem használ. Ha nincs terv React-alapú felületelemekre, a függőség eltávolítása mérlegelhető.],
 
-== 5. Az alkalmazás működése
-<az-alkalmazás-működése>
-=== 5.1 A felület konkrét megvalósítása
-<a-felület-konkrét-megvalósítása>
-A bemutatóoldal a projekt történetét és értékeit jeleníti meg, valamint hivatkozásokat biztosít a szerkesztőhöz. A `/create` útvonalon található nyaklánc-szerkesztő egy kezdeti, példaként szolgáló konfigurációval indul.
+  [PlantUML és Typst],
+  [A diagramok szöveges forrásként felülvizsgálhatók, a Typst pedig ismételhető PDF-exportot biztosít.],
+  [A dokumentumok exportjához PlantUML, Graphviz és Typst szükséges.],
+)]
 
-A szerkesztőben a felhasználó:
+=== 4.4 Fejlesztési munkafolyamat
+<fejlesztési-munkafolyamat>
+A GitHub issue-k a feladat és a követelmény közötti kapcsolatot, az issue-hoz kötött ágak pedig a változtatás eredetét teszik követhetővé. A pull request lehetőséget ad a felülvizsgálatra az integráció előtt. A Conventional Commits formátumú címek és a `just check` parancs ismételhető minőségellenőrzési kaput adnak.
 
-- a szalag- és végdísz-katalógust színcsalád szerint szűrheti;
-- kiválaszthatja a végdíszt és a zárógyöngyöt;
-- beállíthatja, milyen színű gyöngy kerüljön a sorba a hozzáadás gombbal;
-- új sort adhat hozzá, módosíthatja a hosszát, illetve törölheti a sort vagy annak gyöngyeit;
-- egy meglévő gyöngyre kattintva módosíthatja annak színét;
-- kimásolhatja a megosztási URL-t vagy a kódot.
+A részletes munkacsomagok, felelősségek, mérföldkövek és kockázatok a dokumentum projektmenedzsment-függelékében találhatók. A felülvizsgálatok rögzítésére külön kódreview-függelék szolgál.
 
-A konfiguráció változásakor frissül a JSON-előnézet és az oldal URL-jének `design` paramétere. Megnyitáskor a szerkesztő megpróbálja visszaállítani az URL-ben kódolt tervet. A beolvasott adatokat ellenőrzi, többek között a választható azonosítók, a sorok száma, a pozitív méretek és a soronkénti gyöngyszám alapján. Hibás vagy nem elfogadható adat esetén a felület a kezdő konfigurációval indul.
+== 5. Működés és minőség
+<működés-és-minőség>
+=== 5.1 Tervkészítési folyamat
+<tervkészítési-folyamat>
+A `/create` oldal a kezdő konfigurációból vagy a `design` URL-paraméterben átadott tervből indul. A paraméter dekódolása után az alkalmazás ellenőrzi a katalógusazonosítókat, a sorok számát, a méreteket és a gyöngyök számát; érvénytelen adat esetén a kezdő konfigurációra áll vissza.
 
-Ha a vágólap nem érhető el vagy a másolás sikertelen, a felület kézi másolásra megjeleníti a kódot.
+Szerkesztéskor a kliensoldali állapot frissül, újrarenderelődik a vezérlőfelület és a JSON-előnézet, majd az aktuális terv visszakerül az URL-be. Másoláskor a felhasználó megosztási hivatkozást vagy kódot kérhet. Sikertelen vágólapművelet esetén a kód kézzel kijelölhetővé válik.
 
-=== 5.2 Hardver- és futtatási környezet
-<hardver--és-futtatási-környezet>
-A futtatáshoz nincs szükség külön hardverre. A fejlesztői környezet fő elemei:
+==== Szerkesztési folyamat
+<szerkesztési-folyamat>
+#image(".generated/activity.svg", width: 100%)
 
-- Node.js 22.12 vagy újabb és npm;
-- Rust és Cargo;
-- a projektfeladatokat futtató `just`;
-- a Rust-változások automatikus figyeléséhez opcionálisan `cargo-watch`.
+==== Megosztási folyamat
+<megosztási-folyamat>
+#image(".generated/sequence.svg", width: 100%)
 
-Fejlesztés közben a frontend helyi címe alapértelmezés szerint `http://localhost:4321`. A projekt build- és ellenőrző parancsai a repository gyökérkönyvtárában lévő `justfile`-ban találhatók.
+=== 5.2 Minőségellenőrzés
+<minőségellenőrzés>
+A Rust-kód egységtesztekkel és Clippyval, az Astro frontend `astro check` és build lépésekkel ellenőrizhető. A jelenlegi repositoryban nincs automatizált böngészőteszt-csomag, ezért a felhasználói folyamatokat manuálisan kell validálni.
 
-== 6. Összegzés
-<összegzés>
-A projekt egy márkaarculatot bemutató Astro weboldalt és egy kliensoldali nyaklánc-testreszabót valósít meg. A felhasználó összeállíthatja a nyaklánc fő elemeit, módosíthatja a gyöngysorokat, majd URL vagy kód segítségével megoszthatja a tervet. A Rust-modellekből generált TypeScript-típusok alapot adnak a frontend és az adatmodell összekapcsolásához.
+A részletes tesztstratégia, elfogadási esetek és futási napló a dokumentum tesztmenedzsment-függelékében található. Az automatizált ellenőrzések futtatására a `just check`, a teljes alkalmazás buildelésére a `just build`, az egyetlen dokumentum-PDF exportjára a `just docs-pdf` szolgál.
 
-A rendszer jelenleg prototípus: a megosztás nem szerveroldali mentés, és nem része a működésnek a rendelés, a fizetés, az adminisztráció vagy a felhasználókezelés.
+== 6. Jelenlegi állapot és termékirány
+<termékállapot>
+Az Ékes Ékszer jelenlegi verziója lehetővé teszi a nyaklánc fő elemeinek kiválasztását, a gyöngysorok szerkesztését és a konfiguráció megosztását. Az Astro felület és a Rust-adatmodell között generált TypeScript-kötések tartják összhangban az adatstruktúrákat.
 
-=== 6.1 További fejlesztési lehetőségek
+Ez prototípus, nem teljes kereskedelmi szolgáltatás. A megosztott URL maga tartalmazza a tervet; a rendszer nem tárolja azt szerveren, és nem biztosít fiókot, rendeléskezelést vagy fizetést.
+
+=== Továbbfejlesztési irányok
 <további-fejlesztési-lehetőségek>
-- API és adatbázis kialakítása a tervek tartós tárolásához;
-- felhasználói fiókok és a tervek hozzáférésének kezelése;
-- a katalógusok adatainak külső konfigurációból vagy adatbázisból történő betöltése;
-- a terv nyomtatható vagy PDF-formátumú specifikációjának elkészítése;
-- rendelési és fizetési folyamat megvalósítása;
-- automatizált tesztek és böngésző-kompatibilitási ellenőrzések bővítése;
-- mérhető teljesítmény-, akadálymentességi és biztonsági célértékek meghatározása;
-- a GitHub Kanban-tábla tényleges állapotának és a csapatszerepeknek a dokumentálása.
+- Tartós tervtárolás, felhasználói fiókok és megosztott tervek hozzáférés-kezelése.
+- Külső konfigurációból vagy adatbázisból betöltött termékkatalógus.
+- A kézműves számára egyértelmű, nyomtatható tervspecifikáció.
+- Rendelési és fizetési folyamat.
+- Automatizált böngészőtesztek és támogatott böngészőkre vonatkozó ellenőrzések.
+- Mérhető teljesítmény-, akadálymentességi és biztonsági célértékek.
 
 #pagebreak()
 #include "SRS.typ"
+#pagebreak()
+#include "project-management-plan.typ"
+#pagebreak()
+#include "test-management.typ"
+#pagebreak()
+#include "code-review.typ"

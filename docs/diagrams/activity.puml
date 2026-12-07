@@ -1,0 +1,29 @@
+@startuml
+start
+:Open the necklace customizer;
+:Read the design query parameter;
+if (Parameter present?) then (yes)
+  :Decode and validate the design;
+  if (Valid?) then (yes)
+    :Restore the shared design;
+  else (no)
+    :Load the initial design;
+  endif
+else (no)
+  :Load the initial design;
+endif
+:Render controls and JSON preview;
+repeat
+  :User changes a component, strand, bead, or measurement;
+  :Update client-side design state;
+  :Render controls and JSON preview;
+  :Encode design and replace URL query parameter;
+repeat while (More edits?) is (yes)
+:User requests link or code copy;
+if (Clipboard write succeeds?) then (yes)
+  :Show copy confirmation;
+else (no)
+  :Reveal code for manual copying;
+endif
+stop
+@enduml
