@@ -1,17 +1,14 @@
-= Ékes Ékszer
+= Ékes Ékszer webshop
 <ékes-ékszer>
-== Termék- és műszaki dokumentáció
-<termék-és-műszaki-dokumentáció>
-#strong[Verzió:] 1.1 \\
-#strong[Dátum:] 2026. december 7. \\
-#strong[Termék:] Ékes Ékszer
+== Alkalmazás- és műszaki dokumentáció
+<alkalmazás-és-műszaki-dokumentáció>
 
 #line(length: 100%)
 
 == Tartalomjegyzék
 <tartalomjegyzék>
-+ #link(<termékáttekintés>)[Termékáttekintés]
-+ #link(<termékhatókör>)[Termék és hatókör]
++ #link(<alkalmazásáttekintés>)[Alkalmazásáttekintés]
++ #link(<alkalmazáshatókör>)[Alkalmazás és hatókör]
 + #link(<felhasználói-igények>)[Felhasználói igények]
 + #link(<technikai-kialakítás>)[Technikai kialakítás]
   - #link(<architektúra>)[Architektúra és adatmodell]
@@ -21,30 +18,28 @@
 + #link(<működés-és-minőség>)[Működés és minőség]
   - #link(<tervkészítési-folyamat>)[Tervkészítési folyamat]
   - #link(<minőségellenőrzés>)[Minőségellenőrzés]
-+ #link(<termékállapot>)[Jelenlegi állapot és termékirány]
++ #link(<alkalmazásállapot>)[Jelenlegi állapot és továbbfejlesztési irány]
 + #link(<software-requirements-specification-srs>)[Szoftverkövetelmény-specifikáció]
 + #link(<appendix-project-management>)[Projektmenedzsment-terv]
 + #link(<appendix-test-management>)[Tesztmenedzsment-terv]
 + #link(<appendix-code-review>)[Kódreview-nyilvántartás]
 
 #pagebreak()
-== 1. Termékáttekintés
-<termékáttekintés>
-Az Ékes Ékszer egy webes nyaklánctervező, amely a magyar néptánchagyományok ihlette ékszerek személyre szabását teszi lehetővé. A látogató kiválaszthatja a szalagot, a végdíszt és a zárógyöngyöt, megszerkesztheti a gyöngysorokat, majd megoszthatja a tervet.
+== 1. Alkalmazásáttekintés
+<alkalmazásáttekintés>
+Az Ékes Ékszer egy nyaklánctervezést támogató webalkalmazás. A magyar néptánchagyományok ihlette nyakláncok összeállításához a felhasználó kiválaszthatja a szalagot, a végdíszt és a zárógyöngyöt, megszerkesztheti a gyöngysorokat, megtekintheti az összeállítást, majd megoszthatja a tervet.
 
-A jelenlegi alkalmazás egy márkabemutató oldalt és egy böngészőben futó szerkesztőt tartalmaz. A látogató fiók nélkül készíthet konfigurációt. Nincs szerveroldali API, tartós mentés, rendeléskezelés vagy fizetés.
+A jelenlegi alkalmazás egy bemutatóoldalt és egy böngészőben futó nyaklánc-szerkesztőt tartalmaz. A felhasználó fiók létrehozása nélkül készíthet és oszthat meg konfigurációt.
 
-Ez a dokumentum a termék jelenlegi viselkedését, technikai felépítését és a repositoryból alátámasztható tervezési indokokat foglalja össze. A részletes, azonosítókkal ellátott követelmények külön SRS-ben találhatók.
+== 2. Az alkalmazás célja és hatóköre
+<alkalmazáshatókör>
+Az alkalmazás elsődleges felhasználója olyan érdeklődő, aki nyakláncot szeretne összeállítani és a tervét az ékszert elkészítő kézművessel megosztani.
 
-== 2. Termék és hatókör
-<termékhatókör>
-Az elsődleges felhasználó olyan vásárló, aki nyakláncot szeretne összeállítani és a tervét az ékszert elkészítő kézművessel megosztani. A kézműves oldali átvétel jelenleg még nem része az alkalmazásnak.
-
-A prototípusban elérhető a komponensek kiválasztása, a gyöngysorok és méretek szerkesztése, a JSON-előnézet, valamint az URL-en keresztüli megosztás. A terv a `design` URL-paraméterben, Base64URL-kódolású JSON-ként utazik. Ez megoszthatóvá teszi a konfigurációt, de nem jelent titkosítást vagy szerveroldali tárolást.
+A prototípus funkciói közé tartozik az alkotóelemek kiválasztása, a gyöngysorok és méretek szerkesztése, a JSON-előnézet, valamint az URL-en keresztüli megosztás. A terv a `design` URL-paraméterben, Base64URL-kódolású JSON-ként kerül átadásra. A konfiguráció hivatkozással megosztható, de ez nem jelent titkosítást vagy szerveroldali tárolást.
 
 == 3. Felhasználói igények
 <felhasználói-igények>
-A tervezési folyamatnak lehetővé kell tennie, hogy a vásárló gyorsan kiválassza az ékszer fő elemeit, áttekintse a gyöngysorok konfigurációját, majd a tervet továbbítható formában kapja meg. A szerkesztés fiók nélkül indul; a megosztott hivatkozás a prototípusban magát a tervet tartalmazza.
+Az alkalmazás tervezési folyamatának lehetővé kell tennie, hogy a felhasználó kiválassza a nyaklánc fő elemeit, áttekintse a gyöngysorok összeállítását, majd megosztható formában továbbadja a tervet. A szerkesztés fiók nélkül használható; a prototípusban a megosztott hivatkozás magát a tervet tartalmazza.
 
 ==== Fő felhasználói esetek
 <fő-felhasználói-esetek>
@@ -56,9 +51,7 @@ A funkcionális és nem funkcionális követelmények, azonosítóik és megval�
 <technikai-kialakítás>
 === 4.1 Architektúra és adatmodell
 <architektúra>
-Az Astro szolgáltatja az oldalakat és az Astro-komponenseket. A nyaklánc-testreszabó állapota és interakciói a böngészőben futnak. A Rust-csomag a nyaklánc adatmodelljét határozza meg; a belőle generált TypeScript-kötéseket használja a frontend.
-
-A jelenlegi architektúrában nincs HTTP API, adatbázis vagy tartós szerveroldali adattárolás.
+Az Astro szolgáltatja az alkalmazás oldalait és Astro-komponenseit. A nyaklánc-szerkesztő állapota és interakciói a böngészőben futnak. A Rust-csomag határozza meg a nyaklánc adatmodelljét; a frontend az ebből generált TypeScript-kötéseket használja.
 
 #image(".generated/architecture.svg", width: 100%)
 
@@ -68,12 +61,10 @@ A jelenlegi architektúrában nincs HTTP API, adatbázis vagy tartós szerverold
   align: (col, row) => (auto, auto).at(col),
   inset: 6pt,
   [Modul], [Felelősség],
-  [Astro oldalak], [A bemutatóoldal és a `/create` útvonal megjelenítése.],
-  [`NecklaceCustomizer.astro`],
-  [A konfiguráció állapota, a katalógusválasztás, a gyöngysor-műveletek és a megosztás kezelése.],
+  [Astro oldalak], [A bemutatóoldal és a `/create` szerkesztőútvonal megjelenítése.],
 
   [Rust `necklace` modell], [A nyaklánc, a sorok, a gyöngyök, a szalag és a végdísz adatstruktúráinak meghatározása.],
-  [Generált TypeScript-típusok], [A Rust-adatmodell frontendoldali típusainak biztosítása.],
+  [Node.js], [A fejlesztői munkafolyamat és a frontend buildelésének támogatása.],[just], [A fejlesztői munkafolyamat ismételhető parancsokkal történő automatizálása.],
 )]
 
 A `Necklace` a sorokat (`rows`), a kiválasztott szalagot (`ribbon`), végdíszt (`end_band`), zárógyöngyöt (`end_pearl`) és a nyaklánc végének méretét (`end_length_mm`) tárolja. A `NecklaceRow` a gyöngyazonosítók sorrendjét (`pattern`) és a sor hosszát (`full_length_mm`) tartalmazza.
@@ -86,7 +77,7 @@ A modellábra a Rust forrásából generálódik, ezért a típusokat és kapcso
 
 === 4.2 Felhasználói élmény
 <felhasználói-élmény>
-A szerkesztő a komponensválasztást és a gyöngysor-építést elkülönített szakaszokba rendezi. Látható kiválasztási állapotokat, színmintákat és billentyűzettel kezelhető gyöngyszín-választót használ. A részletes kezelési lépéseket a [nyaklánc-testreszabó útmutató](CUSTOMIZER_WORKFLOW.md) mutatja be.
+A szerkesztő a nyaklánc alkotóelemeinek kiválasztását és a gyöngysorok összeállítását elkülönített szakaszokba rendezi. Látható kiválasztási állapotokat, színmintákat és billentyűzettel kezelhető gyöngyszín-választót használ. A részletes kezelési lépéseket a [nyaklánc-szerkesztő útmutató](CUSTOMIZER_WORKFLOW.md) mutatja be.
 
 === 4.3 Technológiai döntések
 <technológiai-döntések>
@@ -98,7 +89,7 @@ A repository nem tartalmaz a fejlesztés idején rögzített architektúra-dönt
   inset: 6pt,
   [Választás], [Indoklás], [Kompromisszum vagy állapot],
   [Astro],
-  [A márkabemutató és terméktartalom kevés kliensoldali interakciót igényel; az Astro mellett a testreszabó böngészőoldali JavaScriptet futtathat.],
+  [Az alkalmazás bemutatóoldala kevés kliensoldali interakciót igényel; az Astro mellett a nyaklánc-szerkesztő böngészőoldali JavaScriptet futtathat.],
   [A szerkesztő állapotkezelését saját kliensoldali kód valósítja meg; a bonyolultabb interakciók növelhetik a karbantartási költséget.],
 
   [Rust és Serde],
@@ -119,7 +110,7 @@ A repository nem tartalmaz a fejlesztés idején rögzített architektúra-dönt
 
   [Astro React-integráció],
   [Az integráció és a React-csomagok konfigurálva vannak a frontendben.],
-  [A jelenlegi testreszabó Astro-komponens és natív böngészőoldali JavaScript; Reactet jelenleg nem használ. Ha nincs terv React-alapú felületelemekre, a függőség eltávolítása mérlegelhető.],
+  [A jelenlegi szerkesztő Astro-komponens és natív böngészőoldali JavaScript; Reactet az alkalmazás jelenleg nem használ. Ha nincs terv React-alapú felületelemekre, a függőség eltávolítása mérlegelhető.],
 
   [PlantUML és Typst],
   [A diagramok szöveges forrásként felülvizsgálhatók, a Typst pedig ismételhető PDF-exportot biztosít.],
@@ -136,7 +127,7 @@ A részletes munkacsomagok, felelősségek, mérföldkövek és kockázatok a do
 <működés-és-minőség>
 === 5.1 Tervkészítési folyamat
 <tervkészítési-folyamat>
-A `/create` oldal a kezdő konfigurációból vagy a `design` URL-paraméterben átadott tervből indul. A paraméter dekódolása után az alkalmazás ellenőrzi a katalógusazonosítókat, a sorok számát, a méreteket és a gyöngyök számát; érvénytelen adat esetén a kezdő konfigurációra áll vissza.
+A `/create` oldal a kezdő konfigurációból vagy a `design` URL-paraméterben átadott tervből indul. A paraméter dekódolása után az alkalmazás ellenőrzi az alkotóelem-azonosítókat, a sorok számát, a méreteket és a gyöngyök számát; érvénytelen adat esetén a kezdő konfigurációt tölti be.
 
 Szerkesztéskor a kliensoldali állapot frissül, újrarenderelődik a vezérlőfelület és a JSON-előnézet, majd az aktuális terv visszakerül az URL-be. Másoláskor a felhasználó megosztási hivatkozást vagy kódot kérhet. Sikertelen vágólapművelet esetén a kód kézzel kijelölhetővé válik.
 
@@ -154,16 +145,16 @@ A Rust-kód egységtesztekkel és Clippyval, az Astro frontend `astro check` és
 
 A részletes tesztstratégia, elfogadási esetek és futási napló a dokumentum tesztmenedzsment-függelékében található. Az automatizált ellenőrzések futtatására a `just check`, a teljes alkalmazás buildelésére a `just build`, az egyetlen dokumentum-PDF exportjára a `just docs-pdf` szolgál.
 
-== 6. Jelenlegi állapot és termékirány
-<termékállapot>
-Az Ékes Ékszer jelenlegi verziója lehetővé teszi a nyaklánc fő elemeinek kiválasztását, a gyöngysorok szerkesztését és a konfiguráció megosztását. Az Astro felület és a Rust-adatmodell között generált TypeScript-kötések tartják összhangban az adatstruktúrákat.
+== 6. Az alkalmazás jelenlegi állapota és továbbfejlesztési irányai
+<alkalmazásállapot>
+Az Ékes Ékszer jelenlegi verziója lehetővé teszi a nyaklánc fő elemeinek kiválasztását, a gyöngysorok szerkesztését és a konfiguráció megosztását. Az Astro-alapú felület és a Rust-adatmodell közötti összhangot generált TypeScript-kötések biztosítják.
 
-Ez prototípus, nem teljes kereskedelmi szolgáltatás. A megosztott URL maga tartalmazza a tervet; a rendszer nem tárolja azt szerveren, és nem biztosít fiókot, rendeléskezelést vagy fizetést.
+Az alkalmazás jelenleg prototípus: a megosztott URL maga tartalmazza a tervet, amelyet az alkalmazás nem tárol szerveren. A prototípus nem biztosít felhasználói fiókokat, rendeléskezelést vagy fizetést; ezek nem részei a jelenlegi alkalmazás hatókörének.
 
 === Továbbfejlesztési irányok
 <további-fejlesztési-lehetőségek>
 - Tartós tervtárolás, felhasználói fiókok és megosztott tervek hozzáférés-kezelése.
-- Külső konfigurációból vagy adatbázisból betöltött termékkatalógus.
+- Az alkalmazásban használható alkotóelemek katalógusának külső konfigurációból vagy adatbázisból történő betöltése.
 - A kézműves számára egyértelmű, nyomtatható tervspecifikáció.
 - Rendelési és fizetési folyamat.
 - Automatizált böngészőtesztek és támogatott böngészőkre vonatkozó ellenőrzések.
