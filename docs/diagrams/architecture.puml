@@ -1,0 +1,18 @@
+@startuml
+left to right direction
+
+component "Felhasználó böngészője" as U
+component "Astro oldalak" as P
+component "NecklaceCustomizer komponens" as C
+component "Böngészőoldali állapot és megosztás" as S
+component "Generált TypeScript-típusok" as T
+component "Rust adatmodellek" as R
+component "ts-rs generálás" as G
+
+U --> P
+P --> C
+C --> S
+R --> G
+G --> T
+T ..> C : típusellenőrzés
+@enduml

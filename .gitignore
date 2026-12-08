@@ -5,6 +5,7 @@ node_modules/
 dist/
 .astro/
 target/
+docs/.generated/
 
 # ==========================================
 # Environment & Secrets
@@ -20,16 +21,13 @@ target/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+*.pdf
 
 # ==========================================
 # OS & Editor Specific
 # ==========================================
 .DS_Store
 Thumbs.db
-.vscode/
-!/.vscode/
-!/.vscode/settings.json
-!/.vscode/mcp.json
 .idea/
 *.swp
 *.swo

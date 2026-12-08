@@ -1,0 +1,22 @@
+@startuml
+left to right direction
+
+actor "Felhasználó" as U
+usecase "Bemutatóoldal megtekintése" as A
+usecase "Szerkesztő megnyitása" as B
+usecase "Szalag kiválasztása" as C
+usecase "Végdísz kiválasztása" as D
+usecase "Zárógyöngy kiválasztása" as E
+usecase "Gyöngysorok szerkesztése" as F
+usecase "Méretek beállítása" as G
+usecase "Terv megosztása" as H
+
+U --> A
+U --> B
+U --> C
+U --> D
+U --> E
+U --> F
+U --> G
+U --> H
+@enduml

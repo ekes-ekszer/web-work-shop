@@ -1,0 +1,36 @@
+@startuml
+actor Visitor
+participant "Browser" as Browser
+participant "Necklace customizer" as Customizer
+participant "Clipboard API" as Clipboard
+
+Visitor -> Browser: Open /create?design=...
+Browser -> Customizer: Initialize
+Customizer -> Browser: Read design query parameter
+Browser --> Customizer: Encoded design or no parameter
+Customizer -> Customizer: Decode and validate
+alt Valid shared design
+  Customizer -> Customizer: Restore configuration
+else Missing or invalid design
+  Customizer -> Customizer: Use initial configuration
+end
+Customizer -> Browser: Render controls and JSON preview
+
+loop Each design edit
+  Visitor -> Customizer: Change selection or strand
+  Customizer -> Customizer: Mutate client-side state
+  Customizer -> Browser: Render updated controls and JSON
+  Customizer -> Customizer: Encode current state
+  Customizer -> Browser: history.replaceState with design parameter
+end
+
+Visitor -> Customizer: Copy share link or code
+Customizer -> Clipboard: Write requested value
+alt Clipboard write succeeds
+  Clipboard --> Customizer: Success
+  Customizer -> Browser: Show success status
+else Clipboard unavailable or denied
+  Clipboard --> Customizer: Failure
+  Customizer -> Browser: Reveal code and manual-copy status
+end
+@enduml
